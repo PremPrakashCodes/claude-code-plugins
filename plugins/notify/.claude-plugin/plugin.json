@@ -1,7 +1,7 @@
 {
   "name": "notify",
   "description": "Get a desktop, sound, Slack, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "Prem Prakash Sharma",
     "url": "https://github.com/PremPrakashCodes"

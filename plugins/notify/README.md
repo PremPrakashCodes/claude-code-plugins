@@ -24,8 +24,9 @@ that is on and reports which ones worked.
 
 Requires Python 3.8+ on your PATH. On Windows, it also needs Git Bash.
 
-On macOS, the first alert asks whether **Claude Code Notify** may send notifications.
-Choose **Allow**, then run `/notify:test` again.
+On macOS, the first alert opens a small window. Choose **Open Settings**, turn on
+**Allow notifications** for **Claude Code Notify**, and pick a visible alert style. Then
+run `/notify:test` again. macOS hides the alerts until you do this once.
 
 Claude Code warns that a hook reads every prompt you send. The plugin uses that event
 only to note when a task began, so it can skip quick replies. It never saves or sends

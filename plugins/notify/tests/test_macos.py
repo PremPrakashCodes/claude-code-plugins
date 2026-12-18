@@ -32,6 +32,8 @@ class TestMacos(unittest.TestCase):
         macos.send("Title", "Body", self.run_without_opening)
         programs = [args[0] for args in self.calls]
         self.assertEqual(programs, ["osacompile", "codesign", "open", "open"])
+        setup = ["NOTIFY_SETUP=1" in args for args in self.calls if args[0] == "open"]
+        self.assertEqual(setup, [True, False])  # explained only once
         app = Path(self.calls[-1][-1])
         info = plistlib.loads((app / "Contents" / "Info.plist").read_bytes())
         self.assertNotIn("CFBundleIconName", info)
@@ -39,6 +41,14 @@ class TestMacos(unittest.TestCase):
         self.assertEqual(icon.read_bytes(), macos._ICON.read_bytes())
         channels._run(["codesign", "--verify", "--strict", str(app)])
         self.assertEqual(len(list(app.parent.iterdir())), 1)  # no build leftovers
+
+    @unittest.skipUnless(sys.platform == "darwin", "builds a macOS app")
+    def test_update_replaces_the_old_build_quietly(self):
+        old = Path(os.environ["CLAUDE_PLUGIN_DATA"]) / "macos" / "old"
+        old.mkdir(parents=True)
+        macos.send("Title", "Body", self.run_without_opening)
+        self.assertFalse(old.exists())
+        self.assertNotIn("NOTIFY_SETUP=1", self.calls[-1])
 
     def test_falls_back_to_script_editor(self):
         alert = Alert(DONE, "shop", "Done")

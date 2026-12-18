@@ -9,9 +9,10 @@ commands.
 
 - If a channel failed, explain the likely cause from its error. Settings are changed in
   `/config`, or in `/plugin` under notify for the Slack and ntfy values and the Telegram token.
-- "sent" means handed over without an error. If the user saw no desktop notification on
-  macOS, they should allow notifications for Claude Code Notify in System Settings >
-  Notifications, check that Focus is off, and run this test again.
+- "sent" means handed over without an error; macOS does not report whether it was shown.
+  If desktop was sent on macOS, always end with this: "Don't see it? Open System
+  Settings > Notifications > Claude Code Notify, turn on Allow notifications, pick a
+  visible alert style, and check that Focus is off. Then run /notify:test again."
 - Telegram errors: HTTP 401 means a wrong bot token. HTTP 400 usually means a wrong chat
   ID. HTTP 403 means the user has not pressed Start in the bot's chat, or blocked it.
 - If there is no results list, the hook did not run: Python 3.8 or newer is probably
