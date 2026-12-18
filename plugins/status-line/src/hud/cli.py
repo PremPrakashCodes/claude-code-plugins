@@ -72,7 +72,17 @@ def _render(payload: dict[str, Any], config_path: Path | None = None) -> str:
     return render_mod.render(parsed, config, theme)
 
 
+def _use_utf8() -> None:
+    """Force UTF-8 pipes: a legacy Windows code page cannot encode the bar glyphs."""
+    for stream in (sys.stdin, sys.stdout):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError, ValueError):  # replaced or closed stream
+            pass
+
+
 def main(argv: list[str] | None = None) -> None:
+    _use_utf8()
     args = list(sys.argv[1:] if argv is None else argv)
 
     if "--styles" in args:

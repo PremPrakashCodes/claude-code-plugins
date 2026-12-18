@@ -33,9 +33,12 @@ class GitStatus:
 def _run(args: list[str], cwd: str) -> str | None:
     try:
         result = subprocess.run(
-            ["git", "-C", cwd, *args],
+            # No optional locks: a background `git status` must not take index.lock
+            # and make the user's own git command fail.
+            ["git", "--no-optional-locks", "-C", cwd, *args],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=_TIMEOUT,
         )
     except (OSError, subprocess.SubprocessError):
