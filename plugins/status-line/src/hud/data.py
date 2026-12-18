@@ -12,8 +12,6 @@ import sys
 from dataclasses import dataclass, field
 from typing import Any
 
-DEFAULT_CONTEXT_WINDOW = 200_000
-
 
 @dataclass
 class Window:
@@ -31,9 +29,9 @@ class HudData:
     model_display: str = ""
     model_id: str = ""
     cwd: str = ""
-    context_window: int = DEFAULT_CONTEXT_WINDOW
+    context_window: int = 0  # size comes from the payload; 0 = not reported
     total_tokens: int = 0
-    context_percent: float = 0.0
+    context_percent: float | None = None  # None = unknown
     cost_usd: float | None = None
     duration_ms: float | None = None
     lines_added: int | None = None
@@ -90,7 +88,7 @@ def parse(stdin_json: dict[str, Any]) -> HudData:
     data.cwd = _get(d, "workspace", "current_dir") or d.get("cwd") or ""
 
     window_size = _num(_get(d, "context_window", "context_window_size"))
-    data.context_window = int(window_size) if window_size else DEFAULT_CONTEXT_WINDOW
+    data.context_window = int(window_size) if window_size and window_size > 0 else 0
 
     usage = _get(d, "context_window", "current_usage")
     usage = usage if isinstance(usage, dict) else {}

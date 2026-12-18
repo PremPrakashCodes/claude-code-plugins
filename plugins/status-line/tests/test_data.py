@@ -66,9 +66,10 @@ class TestData(unittest.TestCase):
         d = data_mod.parse({"cwd": "/a/b"})
         self.assertEqual(d.cwd, "/a/b")
 
-    def test_default_window_size(self):
+    def test_unreported_window_size_is_not_guessed(self):
         d = data_mod.parse({})
-        self.assertEqual(d.context_window, data_mod.DEFAULT_CONTEXT_WINDOW)
+        self.assertEqual(d.context_window, 0)
+        self.assertIsNone(d.context_percent)
         self.assertEqual(d.total_tokens, 0)
 
     def test_empty_and_missing_fields(self):

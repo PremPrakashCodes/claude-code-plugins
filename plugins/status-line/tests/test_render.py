@@ -248,6 +248,18 @@ class TestRender(unittest.TestCase):
             self.assertEqual([r.strip() for r in rows], ["[Opus 4.8]", "claude", ""])
             self.assertTrue(render(screenshot_payload(), cfg).split("\n")[-1].strip())
 
+    def test_context_window_size_comes_from_payload(self):
+        cfg = build_config(segments=["context"], context={"value": "both"})
+        usage = {"input_tokens": 500_000}
+        window = {"context_window_size": 5_000_000, "current_usage": usage}
+        self.assertEqual(visible({"context_window": window}, cfg), "ctx ▰▱▱▱▱▱▱▱▱▱ 500k/5.0M 10%")
+        # No size reported: no made-up limit, bar or percentage.
+        window = {"current_usage": usage}
+        self.assertEqual(visible({"context_window": window}, cfg), "ctx 500k")
+        # ... but a percentage Claude Code reports is still used.
+        window["used_percentage"] = 10
+        self.assertEqual(visible({"context_window": window}, cfg), "ctx ▰▱▱▱▱▱▱▱▱▱ 500k 10%")
+
     def test_unknown_segment_ignored(self):
         cfg = build_config(segments=["model", "bogus", "context"], context={"value": "percent"})
         line = visible(screenshot_payload(), cfg)

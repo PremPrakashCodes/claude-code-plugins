@@ -69,7 +69,9 @@ class TestEncoding(unittest.TestCase):
         script = Path(__file__).resolve().parent.parent / "src" / "statusline.py"
         result = subprocess.run(
             [sys.executable, str(script), "--config", "/nonexistent.json"],
-            input='{"model": {"display_name": "日本"}}'.encode(),
+            input=(
+                '{"model": {"display_name": "日本"}, "context_window": {"used_percentage": 5}}'
+            ).encode(),
             stdout=subprocess.PIPE,
             env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0", "COLUMNS": "200"},
         )

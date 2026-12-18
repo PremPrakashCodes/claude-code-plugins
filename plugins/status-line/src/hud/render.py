@@ -108,8 +108,10 @@ def _seg_context(data, config, theme) -> str | None:
     percent = data.context_percent
     if cfg.get("percentOf") == "window" and data.context_window > 0:
         percent = 100.0 * data.total_tokens / data.context_window
+    # With no percentage to go by, show the token count alone rather than guess a limit.
+    known = percent is not None
     color = _threshold_color(
-        percent, cfg, theme["contextOk"], theme["contextWarn"], theme["contextCrit"]
+        percent or 0, cfg, theme["contextOk"], theme["contextWarn"], theme["contextCrit"]
     )
     parts: list[str] = []
 
@@ -117,7 +119,7 @@ def _seg_context(data, config, theme) -> str | None:
     if label:
         parts.append(colorize(label, theme["label"]))
 
-    if cfg.get("bar", True):
+    if known and cfg.get("bar", True):
         parts.append(
             bars.render_bar(
                 percent,
@@ -141,12 +143,14 @@ def _seg_context(data, config, theme) -> str | None:
 def _context_value(data, percent, mode, color, theme) -> str:
     if mode == "none":
         return ""
+    tokens = colorize(humanize_tokens(data.total_tokens), color)
+    if data.context_window:
+        tokens += colorize(f"/{humanize_tokens(data.context_window)}", theme["valueDim"])
+    if percent is None:
+        return tokens
     pct = colorize(f"{percent:.0f}%", color)
     if mode == "percent":
         return pct
-    tokens = colorize(humanize_tokens(data.total_tokens), color) + colorize(
-        f"/{humanize_tokens(data.context_window)}", theme["valueDim"]
-    )
     return f"{tokens} {pct}" if mode == "both" else tokens
 
 

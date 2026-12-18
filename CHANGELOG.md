@@ -32,6 +32,8 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
   the line off, and counts emoji and CJK characters as two columns.
 - `status-line` no longer goes blank when Python defaults to a legacy Windows code
   page, and its git checks no longer take optional locks.
+- `status-line` no longer assumes a 200k context window when Claude Code reports no
+  size; it shows the token count alone.
 - `status-line` setup keeps existing `statusLine` options such as `padding`.
 - `status-line` Windows command runs in both Git Bash and PowerShell when its path
   needs no quoting.
