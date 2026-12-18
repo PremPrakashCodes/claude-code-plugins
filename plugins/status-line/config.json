@@ -1,5 +1,7 @@
 {
   "layout": "compact",
+  "rowGap": 0,
+  "bottomGap": 0,
   "separator": " | ",
   "theme": "default",
   "pathLevels": 1,

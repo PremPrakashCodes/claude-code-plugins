@@ -101,7 +101,8 @@ session, effort, cache, pr, agent, worktree, vim, name` to show and in what orde
    `showFileStats`.
 
 8. **Layout** - `"layout"`: `compact` (one line) or `expanded` (one segment per
-   line). Separator between compact segments is `"separator"` (default `" | "`).
+   line). Blank rows between
+   `newline`-split rows: `"rowGap"` (0-3); below the HUD: `"bottomGap"` (0-3). Separator between compact segments is `"separator"` (default `" | "`).
 
 9. **Thresholds** - context warn/crit at `"context.warnThreshold"` /
    `"context.critThreshold"`; usage at `"usage.warnThreshold"` /

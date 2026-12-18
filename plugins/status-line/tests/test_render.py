@@ -230,6 +230,24 @@ class TestRender(unittest.TestCase):
         cfg["layout"] = "expanded"
         self.assertEqual(visible(screenshot_payload(), cfg), "[Opus 4.8]\nclaude\nctx 86k/1.0M")
 
+    def test_row_gap(self):
+        cfg = build_config(segments=["model", "newline", "project"], rowGap=1)
+        rows = render(screenshot_payload(), cfg).split("\n")
+        self.assertEqual([strip_ansi(r).strip() for r in rows], ["[Opus 4.8]", "", "claude"])
+        self.assertTrue(rows[1].strip())  # survives blank-line trimming
+        for bad in (-1, None, "2"):
+            cfg["rowGap"] = bad
+            self.assertEqual(visible(screenshot_payload(), cfg), "[Opus 4.8]\nclaude")
+
+    def test_bottom_gap(self):
+        for layout in ("compact", "expanded"):
+            cfg = build_config(segments=["model", "newline", "project"], layout=layout)
+            self.assertEqual(visible(screenshot_payload(), cfg), "[Opus 4.8]\nclaude")
+            cfg["bottomGap"] = 1
+            rows = visible(screenshot_payload(), cfg).split("\n")
+            self.assertEqual([r.strip() for r in rows], ["[Opus 4.8]", "claude", ""])
+            self.assertTrue(render(screenshot_payload(), cfg).split("\n")[-1].strip())
+
     def test_unknown_segment_ignored(self):
         cfg = build_config(segments=["model", "bogus", "context"], context={"value": "percent"})
         line = visible(screenshot_payload(), cfg)

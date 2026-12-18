@@ -13,6 +13,8 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `status-line` 0.3.0: `rowGap` adds blank rows between HUD rows, and
+  `bottomGap` adds them below the HUD.
 - `status-line` 0.2.0: `effort`, `cache`, `pr`, `agent`, `worktree`, `vim`, and
   `name` segments, the gateway `spend` usage window, and `context.percentOf`.
 - `status-line` `newline` entry in `segments` to split the HUD into rows; the

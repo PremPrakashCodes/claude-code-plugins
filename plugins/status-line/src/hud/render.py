@@ -7,7 +7,7 @@ import time
 from typing import Any, Callable
 
 from . import bars, gitinfo
-from .colors import colorize, hyperlink, visible_len
+from .colors import RESET, colorize, hyperlink, visible_len
 from .data import HudData
 from .formatting import format_cost, format_duration, humanize_tokens
 
@@ -311,17 +311,32 @@ def _collect_rows(data: HudData, config: dict[str, Any], theme: dict[str, Any]) 
     return [row for row in rows if row]
 
 
+# An empty-looking row. The escapes and no-break space keep it from being trimmed
+# away as a blank line.
+_BLANK_ROW = f"{RESET}\N{NO-BREAK SPACE}{RESET}"
+
+
+def _gap(config: dict[str, Any], key: str) -> str:
+    """The 0-3 blank rows set by ``config[key]``, each ending in a newline."""
+    count = config.get(key, 0)
+    return f"{_BLANK_ROW}\n" * min(max(count, 0), 3) if isinstance(count, int) else ""
+
+
 def render(data: HudData, config: dict[str, Any], theme: dict[str, Any]) -> str:
     rows = _collect_rows(data, config, theme)
     if not rows:
         return ""
     separator = colorize(config.get("separator", " | "), theme["separator"])
 
+    # Sets the HUD apart from Claude Code's own footer ("auto mode on", ...).
+    bottom = ("\n" + _gap(config, "bottomGap")).rstrip("\n")
+
     if config.get("layout") == "expanded":
-        return "\n".join(cell for row in rows for cell in row)
+        return "\n".join(cell for row in rows for cell in row) + bottom
 
     margin = config.get("widthMargin", 4)
-    return "\n".join(_truncate(row, separator, margin) for row in rows)
+    joiner = "\n" + _gap(config, "rowGap")
+    return joiner.join(_truncate(row, separator, margin) for row in rows) + bottom
 
 
 def _columns() -> int:

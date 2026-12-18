@@ -20,6 +20,8 @@ from typing import Any
 
 DEFAULTS: dict[str, Any] = {
     "layout": "compact",  # "compact" | "expanded" (one segment per line)
+    "rowGap": 0,  # blank rows (0-3) between rows split by "newline"
+    "bottomGap": 0,  # blank rows (0-3) below the HUD, above Claude Code's footer
     "separator": " | ",  # joins segments; rendered in the "separator" color
     "theme": "default",
     "pathLevels": 1,  # directory levels shown for the project segment
