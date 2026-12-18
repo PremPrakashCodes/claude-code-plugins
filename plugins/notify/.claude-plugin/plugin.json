@@ -1,12 +1,13 @@
 {
   "name": "notify",
-  "description": "Get a desktop, sound, Slack, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.",
-  "version": "0.1.2",
+  "description": "Get a desktop, sound, Slack, Teams, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.",
+  "version": "0.2.0",
   "author": {
     "name": "Prem Prakash Sharma",
     "url": "https://github.com/PremPrakashCodes"
   },
   "commands": [
+    "./commands/setup.md",
     "./commands/test.md"
   ],
   "license": "MIT",
@@ -50,7 +51,13 @@
     "telegram_chat_id": {
       "type": "string",
       "title": "Telegram chat ID",
-      "description": "The chat the bot sends to, for example 123456789"
+      "description": "The chat the bot sends to. /notify:setup can find it for you"
+    },
+    "teams_webhook": {
+      "type": "string",
+      "title": "Microsoft Teams webhook URL",
+      "description": "From a Teams workflow that starts when a webhook request is received. Leave empty to turn Teams off",
+      "sensitive": true
     },
     "min_seconds": {
       "type": "number",
@@ -61,7 +68,7 @@
     },
     "share_details": {
       "type": "boolean",
-      "title": "Details in Slack, phone, and Telegram alerts",
+      "title": "Details in Slack, Teams, Telegram, and phone alerts",
       "description": "Include the start of Claude's message. When off, they only name the project folder and what happened",
       "default": false
     }

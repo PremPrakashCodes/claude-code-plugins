@@ -47,7 +47,10 @@ The `notify` plugin is a set of hooks with no install step. Every hook runs
    `UserPromptSubmit` only records when the turn began.
 3. `notifier.channels.deliver()` sends to every enabled channel at once.
 
-Hooks run in the background, except for `/notify:test`, and always exit 0, so a failed
+`/notify:setup` and `/notify:test` use a hook too, because only hooks receive the saved
+secrets. It gives Claude the status of each channel, never a secret.
+
+Hooks run in the background, except for those two commands, and always exit 0, so a failed
 alert never disturbs the session. Errors are logged without URLs or tokens.
 
 ## Design Principles

@@ -48,7 +48,7 @@
     ],
     "UserPromptExpansion": [
       {
-        "matcher": "notify:test",
+        "matcher": "notify:setup|notify:test",
         "hooks": [
           {
             "type": "command",

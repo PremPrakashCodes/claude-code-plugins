@@ -59,6 +59,20 @@ class TestCli(unittest.TestCase):
         self.assertIn("- desktop: off", context)
         self.assertIn("- phone: failed, the ntfy URL must look like", context)
 
+    def test_setup_reports_settings_without_secrets_or_alerts(self):
+        out = self.run_hook(
+            json.dumps({"hook_event_name": "UserPromptExpansion", "command_name": "notify:setup"}),
+            CLAUDE_PLUGIN_OPTION_SLACK_WEBHOOK="http://hush",
+            CLAUDE_PLUGIN_OPTION_TELEGRAM_TOKEN="hush",
+        )
+        context = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("- slack: on", context)
+        self.assertIn("- teams: off", context)
+        self.assertIn("- telegram_chat_id: not set", context)
+        self.assertIn("Looking up Telegram chats failed: the bot token must look like", context)
+        self.assertNotIn("hush", context)
+        self.assertFalse((self.data / "notify.log").exists())  # nothing was sent
+
 
 class TestManifests(unittest.TestCase):
     def test_options_match_the_code(self):

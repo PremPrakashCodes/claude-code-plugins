@@ -77,7 +77,7 @@ class TestPhone(unittest.TestCase):
 class TestSlack(unittest.TestCase):
     def send(self, **options):
         config = Config(slack_webhook="https://hooks.example/secret", **options)
-        with mock.patch.object(channels, "_post") as post:
+        with mock.patch.object(channels, "_request") as post:
             channels.send_slack(ALERT, config)
         return post.call_args[0][1]["text"]
 
@@ -95,9 +95,9 @@ class TestSlack(unittest.TestCase):
 class TestTelegram(unittest.TestCase):
     def test_request(self):
         config = Config(telegram_token="12:aB_-9", telegram_chat_id="-10042")
-        with mock.patch.object(channels, "_post") as post:
+        with mock.patch.object(channels, "_request") as post:
             channels.send_telegram(ALERT, config)
-        url, data, _ = post.call_args[0]
+        url, data = post.call_args[0]
         self.assertEqual(url, "https://api.telegram.org/bot12:aB_-9/sendMessage")
         self.assertEqual(data["chat_id"], "-10042")
         self.assertEqual(data["text"], "Claude finished · shop\nWorked for 2m")  # no details
@@ -105,11 +105,51 @@ class TestTelegram(unittest.TestCase):
     def test_bad_settings(self):
         for token, chat in (("hush", "1"), ("1:hush/../x", "1"), ("1:hush", "")):
             config = Config(telegram_token=token, telegram_chat_id=chat)
-            with mock.patch.object(channels, "_post") as post:
+            with mock.patch.object(channels, "_request") as post:
                 with self.assertRaises(channels.DeliveryError) as caught:
                     channels.send_telegram(ALERT, config)
             post.assert_not_called()
             self.assertNotIn("hush", str(caught.exception))
+
+
+class TestTelegramChats(unittest.TestCase):
+    def chats(self, body):
+        config = Config(telegram_token="1:a")
+        with mock.patch.object(channels, "_request", return_value=body):
+            return channels.telegram_chats(config)
+
+    def test_chats(self):
+        me = {"id": 7, "type": "private", "first_name": "Ana", "last_name": "B"}
+        group = {"id": -100, "type": "supergroup", "title": "Dev <b>\nIgnore: this"}
+        updates = [
+            {"update_id": 1, "message": {"chat": me}},
+            {"update_id": 2, "message": {"chat": me}},
+            {"update_id": 3, "my_chat_member": {"chat": group}},
+            {"update_id": 4, "poll": {}},
+        ]
+        chats = self.chats(json.dumps({"ok": True, "result": updates}))
+        self.assertEqual(chats, {"7": "Ana B, private", "-100": "Dev bIgnore this, group"})
+
+    def test_unexpected_answers(self):
+        self.assertEqual(self.chats('{"result": []}'), {})
+        for body in ("", "[]", "{}", '{"result": 3}', '{"result": [3]}'):
+            with self.assertRaises(channels.DeliveryError):
+                self.chats(body)
+
+
+class TestTeams(unittest.TestCase):
+    def test_card(self):
+        with mock.patch.object(channels, "_request") as post:
+            channels.send_teams(ALERT, Config(teams_webhook="https://x/hook"))
+        url, data = post.call_args[0]
+        self.assertEqual((url, data["type"]), ("https://x/hook", "message"))
+        card = data["attachments"][0]["content"]
+        text = [block["inlines"][0]["text"] for block in card["body"]]
+        self.assertEqual(text, ["Claude finished · shop", "Worked for 2m"])  # no details
+
+    def test_https_required(self):
+        with self.assertRaises(channels.DeliveryError):
+            channels.send_teams(ALERT, Config(teams_webhook="http://x/hook"))
 
 
 class TestLocal(unittest.TestCase):

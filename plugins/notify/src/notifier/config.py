@@ -18,6 +18,7 @@ class Config:
     ntfy_token: str = field(default="", repr=False)
     telegram_token: str = field(default="", repr=False)
     telegram_chat_id: str = ""
+    teams_webhook: str = field(default="", repr=False)
     min_seconds: float = 30
     share_details: bool = False
 
@@ -45,6 +46,7 @@ def load(env: Mapping[str, str] | None = None) -> Config:
         ntfy_token=text("ntfy_token"),
         telegram_token=text("telegram_token"),
         telegram_chat_id=text("telegram_chat_id"),
+        teams_webhook=text("teams_webhook"),
         min_seconds=seconds if math.isfinite(seconds) else Config.min_seconds,
         share_details=flag("share_details", Config.share_details),
     )

@@ -41,19 +41,44 @@ def _log(data_dir: str, results: dict[str, str]) -> None:
         pass
 
 
+_CHANNELS = ("desktop", "sound", "slack", "teams", "telegram", "phone")
+
+
+def _tell_claude(lines: list[str]) -> None:
+    output = {"hookEventName": "UserPromptExpansion", "additionalContext": "\n".join(lines)}
+    print(json.dumps({"hookSpecificOutput": output}))
+
+
 def _test(config: config_mod.Config) -> dict[str, str]:
     """Send a test alert and hand the results to Claude, for /notify:test."""
     alert = events.Alert(events.DONE, "test", "Alerts are working")
     results = channels.deliver(alert, config)
     lines = ["notify test results:"]
-    for name in ("desktop", "sound", "slack", "phone", "telegram"):
+    for name in _CHANNELS:
         if name not in results:
             lines.append(f"- {name}: off")
         else:
             lines.append(f"- {name}: " + (f"failed, {results[name]}" if results[name] else "sent"))
-    output = {"hookEventName": "UserPromptExpansion", "additionalContext": "\n".join(lines)}
-    print(json.dumps({"hookSpecificOutput": output}))
+    _tell_claude(lines)
     return results
+
+
+def _setup(config: config_mod.Config) -> None:
+    """Hand the current settings to Claude, without any secret, for /notify:setup."""
+    on = channels.enabled(config)
+    lines = ["notify current settings:"]
+    lines += [f"- {name}: {'on' if name in on else 'off'}" for name in _CHANNELS]
+    lines.append(f"- min_seconds: {config.min_seconds:g}")
+    lines.append(f"- share_details: {'on' if config.share_details else 'off'}")
+    if config.telegram_token:
+        lines.append(f"- telegram_chat_id: {config.telegram_chat_id or 'not set'}")
+        try:
+            chats = channels.telegram_chats(config)
+            lines.append("Telegram chats that wrote to the bot recently:")
+            lines += [f"- {chat_id} ({name})" for chat_id, name in chats.items()] or ["- none"]
+        except channels.DeliveryError as exc:
+            lines.append(f"Looking up Telegram chats failed: {exc}")
+    _tell_claude(lines)
 
 
 def main() -> None:
@@ -62,7 +87,10 @@ def main() -> None:
         config = config_mod.load()
         data_dir = os.environ.get("CLAUDE_PLUGIN_DATA", "")
         if payload.get("hook_event_name") == "UserPromptExpansion":
-            _log(data_dir, _test(config))
+            if payload.get("command_name") == "notify:setup":
+                _setup(config)
+            else:
+                _log(data_dir, _test(config))
             return
         alert = events.to_alert(payload, events.Turns(data_dir), config.min_seconds)
         if alert:

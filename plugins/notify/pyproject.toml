@@ -1,7 +1,7 @@
 [project]
 name = "claude-notify"
-version = "0.1.2"
-description = "Desktop, sound, Slack, phone, and Telegram alerts for Claude Code (pure Python, stdlib only)"
+version = "0.2.0"
+description = "Desktop, sound, Slack, Teams, Telegram, and phone alerts for Claude Code (pure Python, stdlib only)"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }

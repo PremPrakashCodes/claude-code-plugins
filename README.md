@@ -25,7 +25,7 @@ Then install a plugin from the marketplace:
 | Plugin                             | Description                                                                                                                                                          |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [status-line](plugins/status-line) | Configurable status-line HUD for Claude Code: model, project, git, context usage, rate-limit windows, cost, and session details. Pure Python, standard library only. |
-| [notify](plugins/notify)           | Desktop, sound, Slack, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.                                   |
+| [notify](plugins/notify)           | Desktop, sound, Slack, Teams, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.                            |
 
 The HUD renders a compact, single-line view of your session:
 
