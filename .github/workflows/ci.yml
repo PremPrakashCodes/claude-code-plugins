@@ -8,7 +8,8 @@ on:
 jobs:
   status-line:
     name: status-line / Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    # Newer images have no Python 3.8/3.9 builds, which the plugin supports.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
