@@ -1,46 +1,88 @@
 # Claude Code Plugin Marketplace
 
 A small, contributor-friendly [Claude Code](https://claude.com/claude-code)
-plugin marketplace. The repository is organized as a marketplace shell with
-self-contained plugins under `plugins/`.
+plugin marketplace. Every plugin is pure Python, uses only the standard library, and
+lives in its own directory under `plugins/`.
 
-## Add This Marketplace
+| Plugin                             | What it does                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [status-line](plugins/status-line) | Shows model, git, context usage, rate limits, cost, and live activity below your prompt.                                 |
+| [notify](plugins/notify)           | Alerts you on the desktop, in Slack, Teams, or Telegram, or on your phone when Claude finishes or needs your permission. |
 
-In Claude Code:
+## Install
+
+In Claude Code, add this marketplace once:
 
 ```text
 /plugin marketplace add PremPrakashCodes/claude-code-plugins
 ```
 
-Then install a plugin from the marketplace:
+Then install the plugins you want, and reload:
 
 ```text
 /plugin install status-line
+/plugin install notify
 /reload-plugins
-/status-line:setup
 ```
 
-## Plugins
-
-| Plugin                             | Description                                                                                                                                                          |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [status-line](plugins/status-line) | Configurable status-line HUD for Claude Code: model, project, git, context usage, rate-limit windows, cost, and session details. Pure Python, standard library only. |
-| [notify](plugins/notify)           | Desktop, sound, Slack, Teams, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.                            |
-
-The HUD renders a compact, single-line view of your session:
+Finish with each plugin's setup command:
 
 ```text
-[Opus 4.8] | claude | ctx ▰▱▱▱▱▱▱▱▱▱ 86k/1.0M | 5h: 6% (2h 16m) | 7d: 44% (3d 5h)
+/status-line:setup
+/notify:setup
 ```
 
-### Previews
+Both need Python 3.8 or newer on your PATH. `status-line` can use
+[`uv`](https://docs.astral.sh/uv/) instead.
 
-#### Flat Terminal Status Line HUD
+## status-line
 
-![Flat Terminal Screenshot](plugins/status-line/assets/status-line-preview.png)
+A configurable HUD for your session:
 
-Preview it yourself without installing — see
-[Preview the status line](#development-setup).
+```text
+[Opus 5.5] | claude | git:(main*) | ctx ▰▱▱▱▱▱▱▱▱▱ 86k/1.0M | 5h: 6% (2h 17m) | 7d: 44% (3d 6h)
+```
+
+![status-line in a terminal](plugins/status-line/assets/status-line-preview.png)
+
+An optional row shows what Claude is doing: the current todo, running subagents, and
+tools.
+
+```text
+▸ Fix token refresh (1/3) | ◐ Explore: Find auth code (2m 15s) | ◐ Edit: auth.py | ✓ Read ×3
+```
+
+Choose a preset, theme, bar style, and segments with `/status-line:configure`.
+[Read more](plugins/status-line/README.md).
+
+## notify
+
+Alerts for the moments you are needed, so you can look away while Claude works:
+
+```text
+Claude finished · shop          Claude needs you · shop
+Worked for 4m 12s               Claude needs your permission to use Bash
+```
+
+- Desktop and sound work right away. On macOS, allow notifications once when asked.
+- Add Slack, Microsoft Teams, Telegram, or your phone with `/notify:setup`.
+- Check every channel with `/notify:test`.
+- Alerts that leave your computer don't quote the conversation unless you turn that on.
+
+[Read more](plugins/notify/README.md).
+
+## Update
+
+In your terminal:
+
+```bash
+claude plugin marketplace update PremPrakashCodes
+claude plugin update status-line@PremPrakashCodes
+claude plugin update notify@PremPrakashCodes
+```
+
+Then run `/reload-plugins` in any open session. After updating `status-line`, also run
+`/status-line:setup` again to refresh its installed copy. Your settings are kept.
 
 ## Repository Layout
 
@@ -50,10 +92,15 @@ Preview it yourself without installing — see
 |-- .github/                     # Issue templates, PR template, CI
 |-- docs/                        # Architecture and maintainer docs
 |-- plugins/
-|   |-- notify/                  # Alerts when Claude finishes or needs you
-|   `-- status-line/             # Self-contained Claude Code plugin
+|   |-- notify/
+|   |   |-- .claude-plugin/      # Plugin manifest, settings, and icon
+|   |   |-- commands/            # /notify:setup and /notify:test
+|   |   |-- hooks/               # Events that trigger an alert
+|   |   |-- src/notifier/        # Runtime package
+|   |   `-- tests/               # Unit tests
+|   `-- status-line/
 |       |-- .claude-plugin/      # Plugin manifest
-|       |-- commands/            # Claude slash-command prompts
+|       |-- commands/            # /status-line:setup and /status-line:configure
 |       |-- scripts/             # Cross-platform setup helpers
 |       |-- src/hud/             # Runtime package
 |       `-- tests/               # Unit tests
@@ -65,83 +112,50 @@ Preview it yourself without installing — see
 `-- README.md
 ```
 
-Each plugin should keep its runtime code, tests, docs, commands, and install
-helpers inside its own directory. Register new plugins in
+Each plugin keeps its runtime code, tests, docs, and commands inside its own directory.
+Register new plugins in
 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 
-## Development Setup
+## Development
 
-Prerequisites:
-
-- Python 3.8 or newer
-- `git`
-- Optional: [`uv`](https://docs.astral.sh/uv/) for faster local tooling
-
-Set up the current plugin for development:
+You need Python 3.8 or newer, `git`, and [ruff](https://docs.astral.sh/ruff/).
 
 ```bash
 git clone git@github.com:PremPrakashCodes/claude-code-plugins.git
-cd claude-code-plugins/plugins/status-line
+cd claude-code-plugins
 python3 -m venv .venv
 source .venv/bin/activate
 # Windows (PowerShell): .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install ruff
+make check
 ```
 
-Preview the status line without installing it into Claude Code:
+`make check` runs the tests, lint, and format check of every plugin. For one plugin, use
+`make check PLUGINS=plugins/notify`. Run `make format` before opening a pull request.
+
+Try a plugin without installing it:
 
 ```bash
-# from plugins/status-line/
-python3 src/statusline.py --demo
-python3 src/statusline.py --styles
+python3 plugins/status-line/src/statusline.py --demo   # preview the HUD
+claude --plugin-dir plugins/notify                     # start a session with notify
 ```
 
-## Quality Checks
+## Release
 
-From the repository root:
+Claude Code installs plugins from the default branch, so pushing to `main` releases them.
 
-```bash
-make test
-make lint
-make format-check
-```
-
-Or from `plugins/status-line`:
-
-```bash
-python3 -m unittest discover -s tests
-ruff check .
-ruff format --check .
-```
-
-The `make` targets run every plugin under `plugins/`; narrow to one with
-`make test PLUGINS=plugins/status-line`.
-
-Use `make format` or `ruff format .` before opening a pull request.
-
-## Release And Deployment
-
-This repository is deployed by pushing marketplace and plugin changes to the
-default branch. Claude Code reads the marketplace manifest from the repository,
-and each plugin is installed from its registered `source` path.
-
-Release checklist:
-
-1. Update the plugin version in
-   [`plugins/status-line/.claude-plugin/plugin.json`](plugins/status-line/.claude-plugin/plugin.json)
-   and [`plugins/status-line/pyproject.toml`](plugins/status-line/pyproject.toml)
-   when behavior changes.
-2. Update [CHANGELOG.md](CHANGELOG.md) under `[Unreleased]`, then add a dated
-   release section.
+1. Raise the version in the plugin's `.claude-plugin/plugin.json` and `pyproject.toml`.
+   Without a new version, existing users don't get the update.
+2. Add the change to [CHANGELOG.md](CHANGELOG.md).
 3. Run `make check`.
 4. Push to `main` after review.
-5. Verify installation in Claude Code with `/plugin install status-line`,
-   `/reload-plugins`, and `/status-line:setup`.
+5. Update the plugin in Claude Code and try it.
 
 ## Documentation
 
-- [status-line README](plugins/status-line/README.md) - user-facing install,
-  configuration, preview, and development guide.
+- [status-line](plugins/status-line/README.md) - options, themes, presets, and
+  troubleshooting.
+- [notify](plugins/notify/README.md) - channels, settings, privacy, and troubleshooting.
 - [Architecture](docs/ARCHITECTURE.md) - project boundaries, runtime flow, and
   extension points.
 - [Contributing](CONTRIBUTING.md) - local workflow, coding standards, and PR
