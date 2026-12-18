@@ -7,7 +7,7 @@ import time
 from typing import Any, Callable
 
 from . import bars, gitinfo
-from .colors import colorize, visible_len
+from .colors import colorize, hyperlink, visible_len
 from .data import HudData
 from .formatting import format_cost, format_duration, humanize_tokens
 
@@ -106,6 +106,8 @@ def _seg_git(data, config, theme) -> str | None:
 def _seg_context(data, config, theme) -> str | None:
     cfg = config["context"]
     percent = data.context_percent
+    if cfg.get("percentOf") == "window" and data.context_window > 0:
+        percent = 100.0 * data.total_tokens / data.context_window
     color = _threshold_color(
         percent, cfg, theme["contextOk"], theme["contextWarn"], theme["contextCrit"]
     )
@@ -159,7 +161,7 @@ def _seg_usage(data, config, theme) -> list[str]:
         if not info or info.used_percent is None:
             continue
         percent = info.used_percent
-        shown = (100 - percent) if cfg.get("value") == "remaining" else percent
+        shown = max(0, 100 - percent) if cfg.get("value") == "remaining" else percent
         color = _threshold_color(
             percent, cfg, theme.get(window, theme["5h"]), theme["usageWarn"], theme["usageCrit"]
         )
@@ -180,6 +182,10 @@ def _seg_usage(data, config, theme) -> list[str]:
                 + " "
             )
         piece += colorize(f"{shown:.0f}%", color)
+
+        if cfg.get("showSpendAmount") and info.used_usd is not None and info.limit_usd is not None:
+            amount = f"{format_cost(info.used_usd)}/{format_cost(info.limit_usd)}"
+            piece += " " + colorize(amount, theme["valueDim"])
 
         if cfg.get("showReset", True) and info.resets_at:
             reset = _format_reset(info.resets_at, now, cfg.get("resetFormat", "relative"))
@@ -215,6 +221,53 @@ def _seg_session(data, config, theme) -> list[str]:
     return cells
 
 
+def _seg_effort(data, config, theme) -> str | None:
+    parts = [data.effort, "fast" if data.fast_mode else ""]
+    return colorize(" ".join(p for p in parts if p), theme["info"]) or None
+
+
+def _seg_cache(data, config, theme) -> str | None:
+    if data.cache_hit_ratio is None:
+        return None
+    expires = data.cache_expires_at
+    warm = data.cache_warm and (expires is None or expires > time.time())
+    text = f"{data.cache_hit_ratio * 100:.0f}%" + ("" if warm else " cold")
+    value = colorize(text, theme["contextOk"] if warm else theme["contextWarn"])
+    label = config["cache"].get("label", "cache")
+    return colorize(f"{label}:", theme["label"]) + " " + value if label else value
+
+
+def _seg_pr(data, config, theme) -> str | None:
+    if data.pr_number is None:
+        return None
+    cfg = config["pr"]
+    name = f"MR !{data.pr_number}" if data.pr_is_mr else f"PR #{data.pr_number}"
+    text = colorize(name, theme["info"])
+    if cfg.get("link", True):
+        text = hyperlink(text, data.pr_url)
+    if cfg.get("showState", True) and data.pr_state:
+        role = {
+            "approved": "contextOk",
+            "pending": "contextWarn",
+            "changes_requested": "contextCrit",
+        }.get(data.pr_state, "valueDim")
+        text += " " + colorize(data.pr_state.replace("_", " "), theme[role])
+    return text
+
+
+def _info_segment(attr: str, prefix: str = "") -> Callable:
+    """A segment that shows one text field of HudData, or nothing when it is empty."""
+
+    def seg(data, config, theme) -> str | None:
+        value = getattr(data, attr)
+        if not value:
+            return None
+        label = colorize(prefix, theme["label"]) + " " if prefix else ""
+        return label + colorize(value, theme["info"])
+
+    return seg
+
+
 # Renderers may return a str, a list[str], or None.
 _RENDERERS: dict[str, Callable] = {
     "model": _seg_model,
@@ -224,12 +277,24 @@ _RENDERERS: dict[str, Callable] = {
     "usage": _seg_usage,
     "cost": _seg_cost,
     "session": _seg_session,
+    "effort": _seg_effort,
+    "cache": _seg_cache,
+    "pr": _seg_pr,
+    "agent": _info_segment("agent", "agent:"),
+    "worktree": _info_segment("worktree", "wt:"),
+    "vim": _info_segment("vim_mode"),
+    "name": _info_segment("session_name"),
 }
 
 
-def _collect_cells(data: HudData, config: dict[str, Any], theme: dict[str, Any]) -> list[str]:
-    cells: list[str] = []
+def _collect_rows(data: HudData, config: dict[str, Any], theme: dict[str, Any]) -> list[list[str]]:
+    """Rendered cells per row; a "newline" entry in ``segments`` starts a new row."""
+    rows: list[list[str]] = [[]]
     for name in config.get("segments", []):
+        if name == "newline":
+            rows.append([])
+            continue
+        cells = rows[-1]
         renderer = _RENDERERS.get(name)
         if not renderer:
             continue
@@ -243,19 +308,20 @@ def _collect_cells(data: HudData, config: dict[str, Any], theme: dict[str, Any])
             cells.extend(c for c in result if c)
         else:
             cells.append(result)
-    return cells
+    return [row for row in rows if row]
 
 
 def render(data: HudData, config: dict[str, Any], theme: dict[str, Any]) -> str:
-    cells = _collect_cells(data, config, theme)
-    if not cells:
+    rows = _collect_rows(data, config, theme)
+    if not rows:
         return ""
     separator = colorize(config.get("separator", " | "), theme["separator"])
 
     if config.get("layout") == "expanded":
-        return "\n".join(cells)
+        return "\n".join(cell for row in rows for cell in row)
 
-    return _truncate(cells, separator)
+    margin = config.get("widthMargin", 4)
+    return "\n".join(_truncate(row, separator, margin) for row in rows)
 
 
 def _columns() -> int:
@@ -286,8 +352,11 @@ def _columns() -> int:
                 pass
 
 
-def _truncate(cells: list[str], separator: str) -> str:
+def _truncate(cells: list[str], separator: str, margin: int = 0) -> str:
     """Drop trailing cells if the joined line overflows the terminal width.
+
+    ``margin`` columns are kept free for the spacing Claude Code adds around the
+    line; without it, Claude Code cuts the end off with an ellipsis.
 
     Operates on the cell list, not the joined string, so a cell whose text
     happens to contain the (colored) separator's escape bytes can't corrupt the
@@ -295,8 +364,9 @@ def _truncate(cells: list[str], separator: str) -> str:
     """
     columns = _columns()
     cells = list(cells)
-    if columns <= 0 or visible_len(separator.join(cells)) <= columns:
+    if columns <= 0:  # unknown width
         return separator.join(cells)
+    columns = max(1, columns - margin)
     while len(cells) > 1 and visible_len(separator.join(cells)) > columns:
         cells.pop()
     return separator.join(cells)

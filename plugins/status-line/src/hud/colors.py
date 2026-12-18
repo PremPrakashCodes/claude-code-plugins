@@ -14,6 +14,7 @@ Example: ``"yellow+underline"`` renders underlined yellow text.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 RESET = "\x1b[0m"
 
@@ -51,7 +52,8 @@ _STYLES: dict[str, int] = {
     "strike": 9,
 }
 
-_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+# SGR color codes and OSC 8 hyperlink markers: both take no columns.
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m|\x1b\]8;[^\x07\x1b]*(?:\x07|\x1b\\)")
 
 # Control chars (incl. ESC \x1b and BEL \x07) -- stripped from rendered text so an
 # attacker-controlled payload field (model name, cwd, git branch) can't inject
@@ -102,9 +104,24 @@ def colorize(text: str, spec: object) -> str:
     return f"{opening}{text}{RESET}" if opening else text
 
 
+def hyperlink(text: str, url: str) -> str:
+    """Make ``text`` (already colorized) an OSC 8 link; only http(s) URLs are linked."""
+    url = _CONTROL_RE.sub("", url)
+    if not text or not url.startswith(("https://", "http://")):
+        return text
+    return f"\x1b]8;;{url}\x07{text}\x1b]8;;\x07"
+
+
+def _char_width(char: str) -> int:
+    if unicodedata.combining(char):
+        return 0
+    return 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
+
+
 def visible_len(text: str) -> int:
-    """Length of ``text`` ignoring ANSI escape sequences."""
-    return len(_ANSI_RE.sub("", text))
+    """Terminal columns ``text`` takes, ignoring escapes; emoji and CJK count as two."""
+    plain = _ANSI_RE.sub("", text)
+    return len(plain) if plain.isascii() else sum(_char_width(c) for c in plain)
 
 
 def strip_ansi(text: str) -> str:

@@ -30,7 +30,7 @@ from . import render as render_mod
 def _demo_payload() -> dict[str, Any]:
     now = time.time()
     return {
-        "model": {"id": "claude-opus-4-8", "display_name": "Opus 4.8 (1M context)"},
+        "model": {"id": "claude-opus-5-5", "display_name": "Opus 5.5 (1M context)"},
         "workspace": {"current_dir": "/Users/you/Projects/claude"},
         "context_window": {
             "context_window_size": 1_000_000,
@@ -50,6 +50,18 @@ def _demo_payload() -> dict[str, Any]:
             "five_hour": {"used_percentage": 6, "resets_at": now + 8220},  # ~2h 17m
             "seven_day": {"used_percentage": 44, "resets_at": now + 280800},  # ~3d 6h
         },
+        # Shown only when the matching segment is enabled.
+        "session_name": "demo session",
+        "effort": {"level": "high"},
+        "prompt_cache": {"warm": True, "hit_ratio": 0.91, "expires_at": now + 3000},
+        "pr": {
+            "number": 1234,
+            "url": "https://github.com/example/repo/pull/1234",
+            "review_state": "approved",
+        },
+        "agent": {"name": "reviewer"},
+        "worktree": {"name": "my-feature"},
+        "vim": {"mode": "NORMAL"},
     }
 
 

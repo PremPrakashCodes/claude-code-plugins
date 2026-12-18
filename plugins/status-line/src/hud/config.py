@@ -19,12 +19,15 @@ from typing import Any
 # ---------------------------------------------------------------------------
 
 DEFAULTS: dict[str, Any] = {
-    "layout": "compact",  # "compact" (one line) | "expanded" (multi-line)
+    "layout": "compact",  # "compact" | "expanded" (one segment per line)
     "separator": " | ",  # joins segments; rendered in the "separator" color
     "theme": "default",
     "pathLevels": 1,  # directory levels shown for the project segment
+    # Columns kept free: Claude Code pads the line by 4. Add 2x statusLine.padding.
+    "widthMargin": 4,
     # Segment order. Remove an entry to hide it. Known: model, project, git,
-    # context, usage, cost, session.
+    # context, usage, cost, session, effort, cache, pr, agent, worktree, vim, name.
+    # Add "newline" between entries to continue on the next row.
     "segments": ["model", "project", "git", "context", "usage"],
     "model": {
         "format": "short",  # "short" -> "Opus 4.8" | "full" -> raw display name
@@ -33,6 +36,9 @@ DEFAULTS: dict[str, Any] = {
     "context": {
         "label": "ctx",
         "value": "tokens",  # "tokens" (86k/1.0M) | "percent" | "both" | "none"
+        # "autocompact" -> the percentage Claude Code reports (2.1.336+: of the
+        # auto-compact window) | "window" -> of the model's full context window
+        "percentOf": "autocompact",
         "bar": True,
         "barStyle": "rounded",  # any name from bars.available_styles()
         "barWidth": 10,
@@ -40,8 +46,9 @@ DEFAULTS: dict[str, Any] = {
         "critThreshold": 85,
     },
     "usage": {
-        "windows": ["5h", "7d"],
-        "labels": {"5h": "5h", "7d": "7d"},  # rename here, e.g. {"7d": "weekly"}
+        "windows": ["5h", "7d", "spend"],  # "spend" needs a Claude apps gateway
+        "showSpendAmount": False,  # "$314.12/$500.00" after the spend percentage
+        "labels": {"5h": "5h", "7d": "7d", "spend": "spend"},  # rename here, e.g. {"7d": "weekly"}
         "value": "percent",  # "percent" | "remaining"
         "bar": False,
         "barStyle": "rounded",
@@ -64,6 +71,13 @@ DEFAULTS: dict[str, Any] = {
     "session": {
         "showDuration": False,
         "showLines": False,  # +added/-removed
+    },
+    "cache": {
+        "label": "cache",  # prompt-cache hit ratio
+    },
+    "pr": {
+        "showState": True,  # approved / pending / changes requested / draft
+        "link": True,  # clickable in terminals with OSC 8 support
     },
     # Per-role color overrides applied on top of the active theme.
     "colors": {},
@@ -97,6 +111,8 @@ _BASE_ROLES: dict[str, Any] = {
     # per-window usage colors; <window>Warn/<window>Crit escalate.
     "5h": "brightBlue",
     "7d": "brightMagenta",
+    "spend": "brightCyan",
+    "info": "cyan",  # effort, pr, agent, worktree, vim, name
     "usageWarn": "brightMagenta",
     "usageCrit": "red",
 }
@@ -115,6 +131,8 @@ THEMES: dict[str, dict[str, Any]] = {
         "value": "#a3be8c",
         "5h": "#81a1c1",
         "7d": "#b48ead",
+        "spend": "#8fbcbb",
+        "info": "#88c0d0",
         "usageWarn": "#d08770",
         "usageCrit": "#bf616a",
         "barEmpty": "#4c566a",
@@ -131,6 +149,8 @@ THEMES: dict[str, dict[str, Any]] = {
         "value": "#50fa7b",
         "5h": "#bd93f9",
         "7d": "#ff79c6",
+        "spend": "#8be9fd",
+        "info": "#8be9fd",
         "usageWarn": "#ffb86c",
         "usageCrit": "#ff5555",
         "barEmpty": "#44475a",
@@ -147,6 +167,8 @@ THEMES: dict[str, dict[str, Any]] = {
         "value": "#b8bb26",
         "5h": "#83a598",
         "7d": "#d3869b",
+        "spend": "#8ec07c",
+        "info": "#83a598",
         "usageWarn": "#fe8019",
         "usageCrit": "#fb4934",
         "barEmpty": "#504945",
@@ -163,6 +185,8 @@ THEMES: dict[str, dict[str, Any]] = {
         "value": "white",
         "5h": "white",
         "7d": "white",
+        "spend": "white",
+        "info": "white",
         "usageWarn": "white",
         "usageCrit": "bold",
         "barEmpty": "dim",
@@ -183,7 +207,21 @@ PRESETS: dict[str, dict[str, Any]] = {
         "segments": ["model", "project", "git", "context", "usage"],
     },
     "full": {
-        "segments": ["model", "project", "git", "context", "usage", "cost", "session"],
+        "segments": [
+            "model",
+            "effort",
+            "project",
+            "git",
+            "pr",
+            "agent",
+            "worktree",
+            "newline",
+            "context",
+            "usage",
+            "cache",
+            "cost",
+            "session",
+        ],
         "context": {"value": "both"},
         "session": {"showDuration": True, "showLines": True},
         "git": {"showFileStats": True},

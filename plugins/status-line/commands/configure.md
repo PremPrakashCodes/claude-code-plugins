@@ -69,8 +69,8 @@ Pick the questions that match what the user wants.
    merged.
 
 2. **Segments & order** - which of `model, project, git, context, usage, cost,
-session` to show and in what order (the `"segments"` array; order
-   matters, omit a name to hide it).
+session, effort, cache, pr, agent, worktree, vim, name` to show and in what order (the `"segments"` array; order
+   matters, omit a name to hide it, add `"newline"` to continue on the next row).
 
 3. **Progress-bar style** - `"context.barStyle"` (and optionally
    `"usage.barStyle"`). Valid values:
@@ -81,11 +81,15 @@ session` to show and in what order (the `"segments"` array; order
 
 4. **Context value** - `"context.value"`: `tokens` (86k/1.0M), `percent`,
    `both`, or `none`. Label via `"context.label"` (default `ctx`).
+   `"context.percentOf"`: `autocompact` (what Claude Code reports) or `window`
+   (share of the model's full context window).
 
-5. **Usage windows & labels** - `"usage.windows"` (subset of `["5h","7d"]`) and
+5. **Usage windows & labels** - `"usage.windows"` (subset of `["5h","7d","spend"]`;
+   `spend` appears only behind a Claude apps gateway with a spend limit) and
    `"usage.labels"` to rename them, e.g. `{"7d": "weekly"}`. Other usage keys:
    `value` (`percent`/`remaining`), `bar` (true/false), `showReset` (the
-   `(2h 17m)` countdown), `resetFormat` (`relative`/`absolute`).
+   `(2h 17m)` countdown), `resetFormat` (`relative`/`absolute`),
+   `showSpendAmount` (dollars next to the spend percentage).
 
 6. **Theme** - `"theme"`: `default, nord, dracula, gruvbox, mono`. For finer
    control, set individual roles under `"colors"`, e.g.
@@ -102,6 +106,13 @@ session` to show and in what order (the `"segments"` array; order
 9. **Thresholds** - context warn/crit at `"context.warnThreshold"` /
    `"context.critThreshold"`; usage at `"usage.warnThreshold"` /
    `"usage.critThreshold"`.
+
+10. **Pull request & cache** - `"pr.showState"`, `"pr.link"` (clickable PR
+    number) and `"cache.label"`. These need the `pr` / `cache` segments enabled.
+
+11. **Vim** - if the user enables the `vim` segment, offer to set
+    `"hideVimModeIndicator": true` under `statusLine` in `settings.json` so the
+    mode is not shown twice.
 
 ## Writing the file
 

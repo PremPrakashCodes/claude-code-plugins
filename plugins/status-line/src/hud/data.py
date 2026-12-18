@@ -17,10 +17,12 @@ DEFAULT_CONTEXT_WINDOW = 200_000
 
 @dataclass
 class Window:
-    """A rate-limit window (e.g. the 5-hour or 7-day quota)."""
+    """A rate-limit window (5-hour, 7-day, or gateway spend limit)."""
 
     used_percent: float | None = None
     resets_at: float | None = None  # unix seconds
+    used_usd: float | None = None  # spend limit only
+    limit_usd: float | None = None  # spend limit only
 
 
 @dataclass
@@ -37,6 +39,19 @@ class HudData:
     lines_added: int | None = None
     lines_removed: int | None = None
     windows: dict[str, Window] = field(default_factory=dict)
+    session_name: str = ""
+    effort: str = ""
+    fast_mode: bool = False
+    agent: str = ""
+    worktree: str = ""
+    vim_mode: str = ""
+    pr_number: int | None = None
+    pr_url: str = ""
+    pr_state: str = ""
+    pr_is_mr: bool = False  # GitLab merge request
+    cache_hit_ratio: float | None = None  # 0-1
+    cache_warm: bool = False
+    cache_expires_at: float | None = None  # unix seconds
 
 
 def _get(d: Any, *path: str, default: Any = None) -> Any:
@@ -59,6 +74,10 @@ def _num(value: Any) -> float | None:
     return None
 
 
+def _str(value: Any) -> str:
+    return value if isinstance(value, str) else ""
+
+
 def parse(stdin_json: dict[str, Any]) -> HudData:
     d = stdin_json or {}
     data = HudData()
@@ -73,7 +92,8 @@ def parse(stdin_json: dict[str, Any]) -> HudData:
     window_size = _num(_get(d, "context_window", "context_window_size"))
     data.context_window = int(window_size) if window_size else DEFAULT_CONTEXT_WINDOW
 
-    usage = _get(d, "context_window", "current_usage", default={}) or {}
+    usage = _get(d, "context_window", "current_usage")
+    usage = usage if isinstance(usage, dict) else {}
     data.total_tokens = int(
         (_num(usage.get("input_tokens")) or 0)
         + (_num(usage.get("cache_creation_input_tokens")) or 0)
@@ -93,15 +113,36 @@ def parse(stdin_json: dict[str, Any]) -> HudData:
     data.lines_added = int(la) if la is not None else None
     data.lines_removed = int(lr) if lr is not None else None
 
-    limits = _get(d, "rate_limits", default={}) or {}
-    mapping = {"5h": "five_hour", "7d": "seven_day"}
+    mapping = {"5h": "five_hour", "7d": "seven_day", "spend": "spend_limit"}
     for key, source in mapping.items():
-        block = limits.get(source) or {}
-        if block:
+        block = _get(d, "rate_limits", source)
+        if isinstance(block, dict) and block:
             data.windows[key] = Window(
                 used_percent=_num(block.get("used_percentage")),
                 resets_at=_num(block.get("resets_at")),
+                used_usd=_num(block.get("used_usd")),
+                limit_usd=_num(block.get("limit_usd")),
             )
+
+    data.session_name = _str(d.get("session_name"))
+    data.effort = _str(_get(d, "effort", "level"))
+    data.fast_mode = d.get("fast_mode") is True
+    data.agent = _str(_get(d, "agent", "name"))
+    # worktree.* covers Claude worktree sessions; workspace.git_worktree any linked one.
+    data.worktree = _str(_get(d, "worktree", "name")) or _str(_get(d, "workspace", "git_worktree"))
+    data.vim_mode = _str(_get(d, "vim", "mode"))
+
+    number = _num(_get(d, "pr", "number"))
+    data.pr_number = int(number) if number is not None else None
+    data.pr_url = _str(_get(d, "pr", "url"))
+    data.pr_state = _str(_get(d, "pr", "review_state"))
+    data.pr_is_mr = _get(d, "pr", "kind") == "mr"
+
+    data.cache_hit_ratio = _num(_get(d, "prompt_cache", "hit_ratio"))
+    data.cache_warm = _get(d, "prompt_cache", "warm") is True
+    data.cache_expires_at = _num(_get(d, "prompt_cache", "expires_at"))
+    if _get(d, "prompt_cache", "caching_observed") is False:
+        data.cache_hit_ratio = None  # caching is off or unreported: nothing to show
     return data
 
 

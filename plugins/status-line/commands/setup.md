@@ -145,7 +145,12 @@ if old_cmd and old_cmd != cmd:
     previous.write_text(old_cmd + "\n", encoding="utf-8")
     print("previous command:", previous)
 
-data["statusLine"] = {"type": "command", "command": cmd}
+# Keep the user's other statusLine options (padding, hideVimModeIndicator, ...).
+status = dict(old_status) if isinstance(old_status, dict) else {}
+status.update({"type": "command", "command": cmd})
+# Updates are event-driven; a timer keeps reset countdowns current while idle.
+status.setdefault("refreshInterval", 60)
+data["statusLine"] = status
 path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 print("updated:", path)
 PY
@@ -157,7 +162,8 @@ Ask (AskUserQuestion) which preset to start from:
 
 - **essential** *(recommended)* - model, project, git, context, usage
 - **minimal** - model + context %
-- **full** - adds cost + session lines, git file stats, context shown as both
+- **full** - two rows; adds effort, PR, prompt cache, cost, session, agent and worktree,
+  git file stats, context shown as both
 
 If a config file already exists, leave it untouched unless the user explicitly
 asks to reset it; setup is often re-run after plugin updates and must not wipe
@@ -214,8 +220,13 @@ else
 fi
 ```
 
-Tell the user to **restart Claude Code** (or start a new session) so the new
-`statusLine` loads. Mention:
+Tell the user that Claude Code reloads settings automatically, so the HUD should
+appear right away. If it stays blank, they should check that they accepted the
+workspace trust dialog and that neither `disableAllHooks` nor a managed
+`allowManagedHooksOnly` is set. Mention:
+- `statusLine.refreshInterval` (60 seconds unless already set) keeps countdowns
+  current while idle; `statusLine.padding` is preserved. If padding is set, raise
+  `"widthMargin"` in the HUD config to 4 plus twice the padding.
 - Reconfigure any time with **`/status-line:configure`**.
 - Re-run **`/status-line:setup`** after updating the plugin to refresh the
   installed copy; existing config is preserved.

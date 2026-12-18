@@ -5,7 +5,7 @@ model, project, git, a context-usage bar, and rate-limit windows - rendered on o
 line (or expanded to several). Pure Python, standard library only, no dependencies.
 
 ```
-[Opus 4.8] claude git:(main*) ctx ▰▰▱▱▱▱▱▱▱▱ 86k/1.0M 17% | 5h: 6% (2h 17m) | 7d: 44% (3d 6h)
+[Opus 5.5] | claude | git:(main*) | ctx ▰▱▱▱▱▱▱▱▱▱ 86k/1.0M | 5h: 6% (2h 17m) | 7d: 44% (3d 6h)
 ```
 
 ### Previews
@@ -28,8 +28,9 @@ From within Claude Code, with this marketplace added:
 system Python), wires the `statusLine` command into your `settings.json` (backing
 up the existing one first), seeds a starter config, and shows a preview. Run
 `/reload-plugins` after installing so Claude Code exposes `/status-line:setup`.
-Restart Claude Code if the new status line does not appear immediately after
-setup.
+Claude Code picks up the new status line automatically. Setup also sets
+`refreshInterval` to 60 seconds, unless you already have one, so reset countdowns
+stay current while the session is idle.
 
 Requires Python 3.8+ **or** [uv](https://docs.astral.sh/uv/) on your PATH.
 
@@ -39,7 +40,10 @@ Requires Python 3.8+ **or** [uv](https://docs.astral.sh/uv/) on your PATH.
 - Git branch, dirty state, ahead/behind counts, and optional file stats.
 - Context window usage with selectable progress-bar styles.
 - 5-hour and 7-day rate-limit windows with reset countdowns.
+- Spend-limit usage behind a Claude apps gateway.
 - Optional cost, duration, and line-change session details.
+- Optional effort, prompt-cache, pull request, agent, worktree, vim, and session
+  name segments.
 - Compact one-line layout or expanded multi-line layout.
 - Themes, custom colors, custom labels, and partial config overrides.
 - Fail-silent runtime behavior so prompt rendering is never interrupted by a
@@ -65,50 +69,53 @@ The authoritative list of options, themes, and presets lives in
 
 Top-level options:
 
-| Key               | Values / type                                   | What it controls                                                                                                            |
-| ----------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `layout`          | `compact`, `expanded`                           | One-line output or one segment per line.                                                                                    |
-| `separator`       | string                                          | Text between compact segments. Default: space, pipe, space.                                                                 |
-| `theme`           | `default`, `nord`, `dracula`, `gruvbox`, `mono` | Base color theme.                                                                                                           |
-| `pathLevels`      | number                                          | Directory levels shown in the project segment.                                                                              |
-| `segments`        | array                                           | Segment order. Known segments: `model`, `project`, `git`, `context`, `usage`, `cost`, `session`. Omit a segment to hide it. |
-| `colors`          | object                                          | Per-role color overrides applied on top of the active theme.                                                                |
-| `customBarFilled` | string or `null`                                | Overrides the filled glyph for standard bar styles.                                                                         |
-| `customBarEmpty`  | string or `null`                                | Overrides the empty glyph for standard bar styles.                                                                          |
+| Key               | Values / type                                   | What it controls                                                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`          | `compact`, `expanded`                           | One line (or rows split by `newline`), or one segment per line.                                                                                                                                                            |
+| `separator`       | string                                          | Text between compact segments. Default: space, pipe, space.                                                                                                                                                                |
+| `theme`           | `default`, `nord`, `dracula`, `gruvbox`, `mono` | Base color theme.                                                                                                                                                                                                          |
+| `pathLevels`      | number                                          | Directory levels shown in the project segment.                                                                                                                                                                             |
+| `segments`        | array                                           | Segment order. Known segments: `model`, `project`, `git`, `context`, `usage`, `cost`, `session`, `effort`, `cache`, `pr`, `agent`, `worktree`, `vim`, `name`. Omit a segment to hide it; add `newline` to start a new row. |
+| `widthMargin`     | number                                          | Columns kept free at the end of the line. Default: 4, the spacing Claude Code adds. If you set `statusLine.padding`, add twice its value.                                                                                  |
+| `colors`          | object                                          | Per-role color overrides applied on top of the active theme.                                                                                                                                                               |
+| `customBarFilled` | string or `null`                                | Overrides the filled glyph for standard bar styles.                                                                                                                                                                        |
+| `customBarEmpty`  | string or `null`                                | Overrides the empty glyph for standard bar styles.                                                                                                                                                                         |
 
 Model options:
 
 | Key              | Values / type   | What it controls                                                                                 |
 | ---------------- | --------------- | ------------------------------------------------------------------------------------------------ |
 | `model.format`   | `short`, `full` | `short` trims the leading `Claude ` and parenthetical details; `full` uses the raw display name. |
-| `model.brackets` | boolean         | Wraps the model name in brackets, for example `[Opus 4.8]`.                                      |
+| `model.brackets` | boolean         | Wraps the model name in brackets, for example `[Opus 5.5]`.                                      |
 
 Context options:
 
-| Key                     | Values / type                       | What it controls                                      |
-| ----------------------- | ----------------------------------- | ----------------------------------------------------- |
-| `context.label`         | string                              | Label before the context usage, default `ctx`.        |
-| `context.value`         | `tokens`, `percent`, `both`, `none` | Shows token count, percent, both, or hides the value. |
-| `context.bar`           | boolean                             | Shows or hides the context progress bar.              |
-| `context.barStyle`      | bar style                           | Progress-bar style. See [Bar Styles](#bar-styles).    |
-| `context.barWidth`      | number                              | Width of the context progress bar.                    |
-| `context.warnThreshold` | number                              | Percent where context color changes to warning.       |
-| `context.critThreshold` | number                              | Percent where context color changes to critical.      |
+| Key                     | Values / type                       | What it controls                                                                          |
+| ----------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `context.label`         | string                              | Label before the context usage, default `ctx`.                                            |
+| `context.value`         | `tokens`, `percent`, `both`, `none` | Shows token count, percent, both, or hides the value.                                     |
+| `context.percentOf`     | `autocompact`, `window`             | Base for the bar and percent: the figure Claude Code reports, or the full context window. |
+| `context.bar`           | boolean                             | Shows or hides the context progress bar.                                                  |
+| `context.barStyle`      | bar style                           | Progress-bar style. See [Bar Styles](#bar-styles).                                        |
+| `context.barWidth`      | number                              | Width of the context progress bar.                                                        |
+| `context.warnThreshold` | number                              | Percent where context color changes to warning.                                           |
+| `context.critThreshold` | number                              | Percent where context color changes to critical.                                          |
 
 Usage-window options:
 
-| Key                   | Values / type          | What it controls                                         |
-| --------------------- | ---------------------- | -------------------------------------------------------- |
-| `usage.windows`       | array                  | Windows to show. Supported windows: `5h`, `7d`.          |
-| `usage.labels`        | object                 | Renames usage windows, for example `{ "7d": "weekly" }`. |
-| `usage.value`         | `percent`, `remaining` | Shows used percent or remaining percent.                 |
-| `usage.bar`           | boolean                | Shows or hides usage progress bars.                      |
-| `usage.barStyle`      | bar style              | Progress-bar style. See [Bar Styles](#bar-styles).       |
-| `usage.barWidth`      | number                 | Width of usage progress bars.                            |
-| `usage.showReset`     | boolean                | Shows or hides the reset countdown.                      |
-| `usage.resetFormat`   | `relative`, `absolute` | Reset time display, for example `2h 17m` or `14:30`.     |
-| `usage.warnThreshold` | number                 | Percent where usage color changes to warning.            |
-| `usage.critThreshold` | number                 | Percent where usage color changes to critical.           |
+| Key                     | Values / type          | What it controls                                                   |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------ |
+| `usage.windows`         | array                  | Windows to show. Supported windows: `5h`, `7d`, `spend`.           |
+| `usage.labels`          | object                 | Renames usage windows, for example `{ "7d": "weekly" }`.           |
+| `usage.value`           | `percent`, `remaining` | Shows used percent or remaining percent.                           |
+| `usage.showSpendAmount` | boolean                | Adds dollars to the `spend` window, for example `$314.12/$500.00`. |
+| `usage.bar`             | boolean                | Shows or hides usage progress bars.                                |
+| `usage.barStyle`        | bar style              | Progress-bar style. See [Bar Styles](#bar-styles).                 |
+| `usage.barWidth`        | number                 | Width of usage progress bars.                                      |
+| `usage.showReset`       | boolean                | Shows or hides the reset countdown.                                |
+| `usage.resetFormat`     | `relative`, `absolute` | Reset time display, for example `2h 17m` or `14:30`.               |
+| `usage.warnThreshold`   | number                 | Percent where usage color changes to warning.                      |
+| `usage.critThreshold`   | number                 | Percent where usage color changes to critical.                     |
 
 Git options:
 
@@ -127,6 +134,22 @@ Cost and session options:
 | `cost.label`           | string        | Prefix for the cost segment. Default: `$`.      |
 | `session.showDuration` | boolean       | Shows session duration when available.          |
 | `session.showLines`    | boolean       | Shows added/removed line counts when available. |
+
+Other segments, all off by default and hidden when Claude Code sends no data:
+
+| Segment    | Shows                                                                               | Options                   |
+| ---------- | ----------------------------------------------------------------------------------- | ------------------------- |
+| `effort`   | Reasoning effort level, plus `fast` in fast mode.                                   | none                      |
+| `cache`    | Prompt-cache hit ratio, marked `cold` once the cache expires. Claude Code 2.1.251+. | `cache.label`             |
+| `pr`       | Open pull request, or GitLab merge request, and its review state.                   | `pr.showState`, `pr.link` |
+| `agent`    | Agent name when running with `--agent`.                                             | none                      |
+| `worktree` | Worktree name.                                                                      | none                      |
+| `vim`      | Vim mode. Set `statusLine.hideVimModeIndicator` to avoid showing it twice.          | none                      |
+| `name`     | Session name.                                                                       | none                      |
+
+Since Claude Code 2.1.336 the reported context percentage is measured against the
+auto-compact window, so it can be higher than the token count over the full window
+suggests. Set `context.percentOf` to `window` to measure against the full window.
 
 ### Bar Styles
 
@@ -167,7 +190,7 @@ Color roles:
 ```text
 model, project, gitLabel, gitBranch, label, separator, value, valueDim,
 barEmpty, contextOk, contextWarn, contextCrit, cost, session, linesAdded,
-linesRemoved, 5h, 7d, usageWarn, usageCrit
+linesRemoved, 5h, 7d, spend, info, usageWarn, usageCrit
 ```
 
 Text styles:
@@ -178,11 +201,11 @@ bold, dim, faint, italic, underline, blink, reverse, strike
 
 ### Presets
 
-| Preset      | What it enables                                                                    |
-| ----------- | ---------------------------------------------------------------------------------- |
-| `minimal`   | `model` + `context`, with context shown as percent.                                |
-| `essential` | Default set: `model`, `project`, `git`, `context`, `usage`.                        |
-| `full`      | Adds `cost`, `session`, context `both`, git file stats, duration, and line counts. |
+| Preset      | What it enables                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `minimal`   | `model` + `context`, with context shown as percent.                                                                                        |
+| `essential` | Default set: `model`, `project`, `git`, `context`, `usage`.                                                                                |
+| `full`      | Two rows. Adds `effort`, `pr`, `cache`, `cost`, `session`, `agent`, `worktree`, context `both`, git file stats, duration, and line counts. |
 
 ### Example Config
 
@@ -267,6 +290,8 @@ maintainer guidance.
 - Run `/reload-plugins` after plugin updates so Claude Code sees the latest
   commands, then re-run `/status-line:setup` to refresh the stable runtime under
   `$CLAUDE_CONFIG_DIR/plugins/status-line/.venv`.
+- If the status line never appears, accept the workspace trust dialog, and check
+  that `disableAllHooks` (or a managed `allowManagedHooksOnly`) is not set.
 - If output is blank, temporarily preview with `--demo --config /path/to/config`
   and check whether the config file is valid JSON.
 

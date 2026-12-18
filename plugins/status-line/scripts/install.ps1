@@ -25,6 +25,14 @@ if (-not (Test-Path (Join-Path $PluginSrc "pyproject.toml"))) {
 
 function Emit($cmd) { Write-Output "STATUSLINE_CMD=$cmd" }
 
+# Claude Code runs the command in Git Bash, or in PowerShell when Git Bash is
+# absent. Forward slashes suit both. Quote only when needed: PowerShell prints a
+# bare quoted path instead of running it.
+function Format-CommandPath($p) {
+  $p = $p -replace '\\', '/'
+  if ($p -match '[^A-Za-z0-9_./:~-]') { "`"$p`"" } else { $p }
+}
+
 # --- 1. uv -----------------------------------------------------------------
 if (Get-Command uv -ErrorAction SilentlyContinue) {
   Log "==> uv detected; installing into $VenvDir"
@@ -33,7 +41,7 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
   $py = Join-Path (Join-Path $VenvDir "Scripts") "python.exe"
   uv pip install --python $py $PluginSrc 2>&1 | ForEach-Object { Log $_ }
   $exe = Join-Path (Join-Path $VenvDir "Scripts") "status-line.exe"
-  Log "==> done (uv)"; Emit "`"$exe`""; exit 0
+  Log "==> done (uv)"; Emit (Format-CommandPath $exe); exit 0
 }
 
 # --- 2. python venv + pip --------------------------------------------------
@@ -51,7 +59,7 @@ try {
   & $venvPy -m pip install --quiet --upgrade pip 2>&1 | ForEach-Object { Log $_ }
   & $venvPy -m pip install --quiet $PluginSrc 2>&1 | ForEach-Object { Log $_ }
   $exe = Join-Path (Join-Path $VenvDir "Scripts") "status-line.exe"
-  Log "==> done (venv + pip)"; Emit "`"$exe`""; exit 0
+  Log "==> done (venv + pip)"; Emit (Format-CommandPath $exe); exit 0
 } catch {
   Log "warn: pip install failed; falling back to system python"
 }
@@ -59,5 +67,5 @@ try {
 # --- 3. system python (no install) ----------------------------------------
 $script = Join-Path (Join-Path $PluginSrc "src") "statusline.py"
 Log "==> using system python (no venv)"
-Emit "`"$PY`" `"$script`""
+Emit "$PY $(Format-CommandPath $script)"
 exit 0

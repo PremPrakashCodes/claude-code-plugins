@@ -42,6 +42,11 @@ class TestColors(unittest.TestCase):
         styled = colors.colorize("hello", "red+bold")
         self.assertEqual(colors.visible_len(styled), 5)
 
+    def test_visible_len_wide_chars_and_links(self):
+        self.assertEqual(colors.visible_len("📁 日本"), 7)
+        link = colors.hyperlink(colors.colorize("PR", "cyan"), "https://example.com")
+        self.assertEqual(colors.visible_len(link), 2)
+
     def test_strip_ansi(self):
         self.assertEqual(colors.strip_ansi(colors.colorize("abc", "cyan")), "abc")
 
