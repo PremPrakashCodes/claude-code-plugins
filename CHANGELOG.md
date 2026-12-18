@@ -13,6 +13,7 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `notify` 0.1.1: macOS notifications show the plugin's own name and icon.
 - `notify` 0.1.0: desktop, sound, Slack, phone, and Telegram alerts when Claude
   finishes, needs your permission, or stops on an error.
 - `status-line` 0.4.0: `tools`, `agents`, and `todos` segments show live activity from

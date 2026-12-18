@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import unquote, urlsplit
 
+from . import macos
 from .config import Config
 from .events import DONE, FAILED, NEEDS_YOU, Alert
 
@@ -66,8 +67,11 @@ $n.Dispose()
 def send_desktop(alert: Alert, config: Config) -> None:
     title, body = alert.title, alert.body(with_details=True)
     if sys.platform == "darwin":
-        script = [part for line in _APPLESCRIPT for part in ("-e", line)]
-        _run(["osascript", *script, title, body])
+        try:
+            macos.send(title, body, _run)
+        except Exception:  # still notify, but as Script Editor
+            script = [part for line in _APPLESCRIPT for part in ("-e", line)]
+            _run(["osascript", *script, title, body])
     elif sys.platform == "win32":
         _run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", _POWERSHELL],

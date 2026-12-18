@@ -114,6 +114,11 @@ class TestTelegram(unittest.TestCase):
 
 class TestLocal(unittest.TestCase):
     def command(self, platform, send, alert=ALERT):
+        # Without a data directory, macOS uses the osascript fallback.
+        env = mock.patch.dict(channels.os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        channels.os.environ.pop("CLAUDE_PLUGIN_DATA", None)
         with mock.patch.object(channels.sys, "platform", platform), mock.patch.object(
             channels.shutil, "which", return_value=None
         ), mock.patch.object(channels.subprocess, "run") as run:

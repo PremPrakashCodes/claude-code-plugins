@@ -24,6 +24,13 @@ that is on and reports which ones worked.
 
 Requires Python 3.8+ on your PATH. On Windows, it also needs Git Bash.
 
+On macOS, the first alert asks whether **Claude Code Notify** may send notifications.
+Choose **Allow**, then run `/notify:test` again.
+
+Claude Code warns that a hook reads every prompt you send. The plugin uses that event
+only to note when a task began, so it can skip quick replies. It never saves or sends
+your prompt.
+
 ## When It Alerts
 
 | Alert                      | When                                                                                                              |
@@ -87,8 +94,10 @@ Nothing is sent anywhere until you set up Slack, ntfy, or Telegram.
 
 ## Troubleshooting
 
-- **No desktop notification on macOS:** allow notifications for **Script Editor** in
-  System Settings > Notifications, and check that Focus is off.
+- **No desktop notification on macOS:** allow notifications for **Claude Code Notify** in
+  System Settings > Notifications, and check that Focus is off. The plugin builds this
+  small app in its data folder, because macOS shows the icon of the app that sends a
+  notification. If it can't be built, notifications come from **Script Editor** instead.
 - **Linux:** desktop needs `notify-send` (libnotify). Sound needs `canberra-gtk-play` or
   `paplay`, and the freedesktop sound theme.
 - **Over SSH or in a container:** desktop and sound would appear on the remote machine.
