@@ -17,6 +17,10 @@
     {
       "name": "standup",
       "source": "./plugins/standup"
+    },
+    {
+      "name": "recall",
+      "source": "./plugins/recall"
     }
   ]
 }

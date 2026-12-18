@@ -68,6 +68,20 @@ which prints a report that Claude turns into the update:
 The script only reads and never uses the network. A project that can't be read is skipped,
 or named under "Notes" in the report.
 
+## recall Runtime
+
+The `recall` plugin is one command, which Claude can also start by itself. `/recall:find`
+has Claude choose search terms and run `src/recall.py`:
+
+1. `history.transcripts.load()` splits every session into exchanges: a prompt and Claude's
+   replies to it.
+2. `history.search.search()` ranks them. Rare terms and terms in the question count more.
+3. `history.cli` prints excerpts, and `--show` prints one exchange in full.
+
+There is no index; each search reads the transcripts again. Matches in other projects are
+only counted unless `--all` is given. `standup` has its own, similar transcript reader,
+because plugins are installed separately and can't share code.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.

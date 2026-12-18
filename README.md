@@ -8,6 +8,7 @@ plugin marketplace. Every plugin lives in its own directory under `plugins/`.
 | [status-line](plugins/status-line) | Shows model, git, context usage, rate limits, cost, and live activity below your prompt.                                 |
 | [notify](plugins/notify)           | Alerts you on the desktop, in Slack, Teams, or Telegram, or on your phone when Claude finishes or needs your permission. |
 | [standup](plugins/standup)         | Writes your standup or weekly summary from your commits and Claude Code sessions.                                        |
+| [recall](plugins/recall)           | Finds answers from your past Claude Code sessions, with the command to resume them.                                      |
 
 ## Install
 
@@ -23,10 +24,11 @@ Then install the plugins you want, and reload:
 /plugin install status-line
 /plugin install notify
 /plugin install standup
+/plugin install recall
 /reload-plugins
 ```
 
-Finish with the setup commands. `standup` needs none:
+Finish with the setup commands. `standup` and `recall` need none:
 
 ```text
 /status-line:setup
@@ -84,6 +86,17 @@ Your update, written from your commits and Claude Code sessions in every project
 
 [Read more](plugins/standup/README.md).
 
+## recall
+
+Answers from your past sessions, so you don't solve the same problem twice:
+
+```text
+/recall:find why did we pick Postgres
+/recall:find the ffmpeg command, all projects
+```
+
+[Read more](plugins/recall/README.md).
+
 ## Update
 
 In your terminal:
@@ -93,6 +106,7 @@ claude plugin marketplace update PremPrakashCodes
 claude plugin update status-line@PremPrakashCodes
 claude plugin update notify@PremPrakashCodes
 claude plugin update standup@PremPrakashCodes
+claude plugin update recall@PremPrakashCodes
 ```
 
 Then run `/reload-plugins` in any open session. After updating `status-line`, also run
@@ -111,6 +125,11 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |   |   |-- commands/            # /notify:setup and /notify:test
 |   |   |-- hooks/               # Events that trigger an alert
 |   |   |-- src/notifier/        # Runtime package
+|   |   `-- tests/               # Unit tests
+|   |-- recall/
+|   |   |-- .claude-plugin/      # Plugin manifest
+|   |   |-- commands/            # /recall:find
+|   |   |-- src/history/         # Runtime package
 |   |   `-- tests/               # Unit tests
 |   |-- standup/
 |   |   |-- .claude-plugin/      # Plugin manifest
@@ -176,6 +195,7 @@ Claude Code installs plugins from the default branch, so pushing to `main` relea
   troubleshooting.
 - [notify](plugins/notify/README.md) - channels, settings, privacy, and troubleshooting.
 - [standup](plugins/standup/README.md) - periods, what it reads, and privacy.
+- [recall](plugins/recall/README.md) - searching, what it covers, and privacy.
 - [Architecture](docs/ARCHITECTURE.md) - project boundaries, runtime flow, and
   extension points.
 - [Contributing](CONTRIBUTING.md) - local workflow, coding standards, and PR
