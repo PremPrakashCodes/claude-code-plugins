@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import tempfile
@@ -49,6 +50,14 @@ class TestGitInfoRealRepo(unittest.TestCase):
         (Path(self.dir) / "a.txt").write_text("changed")
         status = gitinfo.collect(self.dir)
         self.assertTrue(status.dirty)
+
+    def test_does_not_rewrite_the_index(self):
+        # A changed mtime makes a plain `git status` lock and refresh the index.
+        os.utime(str(Path(self.dir) / "a.txt"), (1_000_000_000, 1_000_000_000))
+        index = Path(self.dir) / ".git" / "index"
+        before = index.read_bytes()
+        self.assertFalse(gitinfo.collect(self.dir).dirty)
+        self.assertEqual(index.read_bytes(), before)
 
     def test_file_stats_counts_untracked(self):
         (Path(self.dir) / "new.txt").write_text("x")

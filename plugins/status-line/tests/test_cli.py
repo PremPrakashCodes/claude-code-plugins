@@ -1,6 +1,10 @@
 import io
+import os
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest import mock
 
 import _path  # noqa: F401
@@ -58,6 +62,20 @@ class TestCliFailSilent(unittest.TestCase):
         out = _run([], stdin='{"context_window": {"current_usage": {"input_tokens": NaN}}}')
         # Either a rendered line or a blank line is fine; the point is no traceback.
         self.assertNotIn("Traceback", out)
+
+
+class TestEncoding(unittest.TestCase):
+    def test_legacy_code_page_still_renders(self):
+        script = Path(__file__).resolve().parent.parent / "src" / "statusline.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--config", "/nonexistent.json"],
+            input='{"model": {"display_name": "日本"}}'.encode(),
+            stdout=subprocess.PIPE,
+            env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0", "COLUMNS": "200"},
+        )
+        out = result.stdout.decode("utf-8")
+        self.assertIn("[日本]", out)
+        self.assertIn("▱", out)
 
 
 class TestReadPayloadTolerance(unittest.TestCase):

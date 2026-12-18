@@ -30,7 +30,7 @@ from . import render as render_mod
 def _demo_payload() -> dict[str, Any]:
     now = time.time()
     return {
-        "model": {"id": "claude-opus-4-8", "display_name": "Opus 4.8 (1M context)"},
+        "model": {"id": "claude-opus-5-5", "display_name": "Opus 5.5 (1M context)"},
         "workspace": {"current_dir": "/Users/you/Projects/claude"},
         "context_window": {
             "context_window_size": 1_000_000,
@@ -50,6 +50,18 @@ def _demo_payload() -> dict[str, Any]:
             "five_hour": {"used_percentage": 6, "resets_at": now + 8220},  # ~2h 17m
             "seven_day": {"used_percentage": 44, "resets_at": now + 280800},  # ~3d 6h
         },
+        # Shown only when the matching segment is enabled.
+        "session_name": "demo session",
+        "effort": {"level": "high"},
+        "prompt_cache": {"warm": True, "hit_ratio": 0.91, "expires_at": now + 3000},
+        "pr": {
+            "number": 1234,
+            "url": "https://github.com/example/repo/pull/1234",
+            "review_state": "approved",
+        },
+        "agent": {"name": "reviewer"},
+        "worktree": {"name": "my-feature"},
+        "vim": {"mode": "NORMAL"},
     }
 
 
@@ -60,7 +72,17 @@ def _render(payload: dict[str, Any], config_path: Path | None = None) -> str:
     return render_mod.render(parsed, config, theme)
 
 
+def _use_utf8() -> None:
+    """Force UTF-8 pipes: a legacy Windows code page cannot encode the bar glyphs."""
+    for stream in (sys.stdin, sys.stdout):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError, ValueError):  # replaced or closed stream
+            pass
+
+
 def main(argv: list[str] | None = None) -> None:
+    _use_utf8()
     args = list(sys.argv[1:] if argv is None else argv)
 
     if "--styles" in args:

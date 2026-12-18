@@ -13,8 +13,26 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `status-line` 0.2.0: `effort`, `cache`, `pr`, `agent`, `worktree`, `vim`, and
+  `name` segments, the gateway `spend` usage window, and `context.percentOf`.
+- `status-line` `newline` entry in `segments` to split the HUD into rows; the
+  `full` preset now uses two.
 - Open-source project documentation, contribution guidance, community standards,
   templates, and development quality checks.
+
+### Changed
+
+- `status-line` setup sets `refreshInterval` to 60 seconds when none is set.
+
+### Fixed
+
+- `status-line` keeps 4 columns free (`widthMargin`) so Claude Code no longer cuts
+  the line off, and counts emoji and CJK characters as two columns.
+- `status-line` no longer goes blank when Python defaults to a legacy Windows code
+  page, and its git checks no longer take optional locks.
+- `status-line` setup keeps existing `statusLine` options such as `padding`.
+- `status-line` Windows command runs in both Git Bash and PowerShell when its path
+  needs no quoting.
 
 ## [0.1.0] - 2026-05-31
 

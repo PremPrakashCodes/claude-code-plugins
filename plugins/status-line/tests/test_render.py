@@ -156,7 +156,79 @@ class TestRender(unittest.TestCase):
                 os.environ["COLUMNS"] = old
         # first cell always kept; overall width within the limit
         self.assertTrue(line.startswith("[Opus 4.8]"))
-        self.assertLessEqual(len(line), 20 + len(" | "))
+        self.assertLessEqual(len(line), 20 - 4)
+
+    def test_width_margin_is_kept_free(self):
+        cfg = build_config(segments=["model", "project"])  # 19 columns wide
+        for columns, expected in (("23", "[Opus 4.8] | claude"), ("22", "[Opus 4.8]")):
+            with mock.patch.dict("os.environ", {"COLUMNS": columns}):
+                self.assertEqual(visible(screenshot_payload(), cfg), expected)
+
+    def test_percent_of_full_window(self):
+        payload = screenshot_payload()
+        payload["context_window"]["used_percentage"] = 50
+        for base, expected in (("autocompact", "ctx 50%"), ("window", "ctx 9%")):
+            cfg = build_config(
+                segments=["context"],
+                context={"bar": False, "value": "percent", "percentOf": base},
+            )
+            self.assertEqual(visible(payload, cfg), expected)
+
+    def test_spend_limit(self):
+        limit = {"used_percentage": 120, "resets_at": FIXED_NOW + 8220}
+        payload = {"rate_limits": {"spend_limit": limit}}
+        cfg = build_config(segments=["usage"], usage={"showSpendAmount": True})
+        self.assertEqual(visible(payload, cfg), "spend: 120% (2h 17m)")
+        limit.update(used_usd=600, limit_usd=500)
+        self.assertEqual(visible(payload, cfg), "spend: 120% $600.00/$500.00 (2h 17m)")
+        cfg["usage"]["value"] = "remaining"
+        self.assertIn("spend: 0%", visible(payload, cfg))
+
+    def test_cache_segment(self):
+        cfg = build_config(segments=["cache"])
+        cache = {"warm": True, "hit_ratio": 0.91, "expires_at": FIXED_NOW + 60}
+        self.assertEqual(visible({"prompt_cache": cache}, cfg), "cache: 91%")
+        cache["expires_at"] = FIXED_NOW - 1
+        self.assertEqual(visible({"prompt_cache": cache}, cfg), "cache: 91% cold")
+        cache["caching_observed"] = False
+        self.assertEqual(visible({"prompt_cache": cache}, cfg), "")
+
+    def test_pr_segment(self):
+        cfg = build_config(segments=["pr"])
+        pr = {"number": 12, "url": "https://example.com/12", "review_state": "changes_requested"}
+        self.assertEqual(visible({"pr": pr}, cfg), "PR #12 changes requested")
+        self.assertIn("\x1b]8;;https://example.com/12\x07", render({"pr": pr}, cfg))
+        pr.update(kind="mr", url="javascript:x", review_state=None)
+        self.assertEqual(visible({"pr": pr}, cfg), "MR !12")
+        self.assertNotIn("\x1b]8", render({"pr": pr}, cfg))
+
+    def test_info_segments(self):
+        cfg = build_config(segments=["effort", "agent", "worktree", "vim", "name"])
+        payload = {
+            "effort": {"level": "xhigh"},
+            "fast_mode": True,
+            "agent": {"name": "rev"},
+            "workspace": {"git_worktree": "feat"},
+            "vim": {"mode": "NORMAL"},
+            "session_name": "my session",
+        }
+        self.assertEqual(
+            visible(payload, cfg), "xhigh fast | agent: rev | wt: feat | NORMAL | my session"
+        )
+        self.assertEqual(visible({}, cfg), "")
+
+    def test_newline_splits_rows(self):
+        cfg = build_config(
+            segments=["model", "newline", "pr", "newline", "project", "context"],
+            context={"bar": False},
+        )
+        # The pr row has no data, so it leaves no blank line behind.
+        self.assertEqual(visible(screenshot_payload(), cfg), "[Opus 4.8]\nclaude | ctx 86k/1.0M")
+        # Each row is fitted to the terminal on its own.
+        with mock.patch.dict("os.environ", {"COLUMNS": "16"}):
+            self.assertEqual(visible(screenshot_payload(), cfg), "[Opus 4.8]\nclaude")
+        cfg["layout"] = "expanded"
+        self.assertEqual(visible(screenshot_payload(), cfg), "[Opus 4.8]\nclaude\nctx 86k/1.0M")
 
     def test_unknown_segment_ignored(self):
         cfg = build_config(segments=["model", "bogus", "context"], context={"value": "percent"})

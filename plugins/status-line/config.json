@@ -3,6 +3,7 @@
   "separator": " | ",
   "theme": "default",
   "pathLevels": 1,
+  "widthMargin": 4,
 
   "segments": ["model", "project", "git", "context", "usage"],
 
@@ -14,6 +15,7 @@
   "context": {
     "label": "ctx",
     "value": "tokens",
+    "percentOf": "autocompact",
     "bar": true,
     "barStyle": "rounded",
     "barWidth": 10,
@@ -22,8 +24,9 @@
   },
 
   "usage": {
-    "windows": ["5h", "7d"],
-    "labels": { "5h": "5h", "7d": "7d" },
+    "windows": ["5h", "7d", "spend"],
+    "showSpendAmount": false,
+    "labels": { "5h": "5h", "7d": "7d", "spend": "spend" },
     "value": "percent",
     "bar": false,
     "barStyle": "rounded",
@@ -49,6 +52,15 @@
   "session": {
     "showDuration": false,
     "showLines": false
+  },
+
+  "cache": {
+    "label": "cache"
+  },
+
+  "pr": {
+    "showState": true,
+    "link": true
   },
 
   "colors": {},
