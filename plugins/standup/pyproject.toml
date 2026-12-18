@@ -1,7 +1,7 @@
 [project]
 name = "claude-standup"
 version = "0.1.0"
-description = "Standup and weekly summaries from git commits and Claude Code sessions (pure Python, stdlib only)"
+description = "Standup and weekly summaries from git commits and Claude Code sessions"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }

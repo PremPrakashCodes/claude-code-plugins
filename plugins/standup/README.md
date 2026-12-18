@@ -1,8 +1,7 @@
 # standup
 
 Write your daily standup or weekly summary from what you did: your git commits and your
-[Claude Code](https://claude.com/claude-code) sessions, across all your projects. Pure
-Python, standard library only, no dependencies.
+[Claude Code](https://claude.com/claude-code) sessions, across all your projects.
 
 ```text
 Done

@@ -1,6 +1,6 @@
 {
   "name": "notify",
-  "description": "Get a desktop, sound, Slack, Teams, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.",
+  "description": "Get a desktop, sound, Slack, Teams, Telegram, or phone alert when Claude finishes or needs your permission.",
   "version": "0.2.0",
   "author": {
     "name": "Prem Prakash Sharma",

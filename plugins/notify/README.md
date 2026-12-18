@@ -2,7 +2,7 @@
 
 Get an alert when [Claude Code](https://claude.com/claude-code) finishes a task or needs
 your permission: on the desktop, as a sound, in Slack, Microsoft Teams, or Telegram, or on
-your phone. Pure Python, standard library only, no dependencies.
+your phone.
 
 ```text
 Claude finished · shop          Claude needs you · shop

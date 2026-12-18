@@ -1,8 +1,7 @@
 # Claude Code Plugin Marketplace
 
 A small, contributor-friendly [Claude Code](https://claude.com/claude-code)
-plugin marketplace. Every plugin is pure Python, uses only the standard library, and
-lives in its own directory under `plugins/`.
+plugin marketplace. Every plugin lives in its own directory under `plugins/`.
 
 | Plugin                             | What it does                                                                                                             |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |

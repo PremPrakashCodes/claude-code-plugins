@@ -2,7 +2,7 @@
 
 A configurable status-line HUD for [Claude Code](https://claude.com/claude-code):
 model, project, git, a context-usage bar, and rate-limit windows - rendered on one
-line (or expanded to several). Pure Python, standard library only, no dependencies.
+line (or expanded to several).
 
 ```
 [Opus 5.5] | claude | git:(main*) | ctx ▰▱▱▱▱▱▱▱▱▱ 86k/1.0M | 5h: 6% (2h 17m) | 7d: 44% (3d 6h)

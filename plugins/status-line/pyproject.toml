@@ -1,7 +1,7 @@
 [project]
 name = "status-line"
 version = "0.4.0"
-description = "Configurable status-line HUD for Claude Code (pure Python, stdlib only)"
+description = "Configurable status-line HUD for Claude Code"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
