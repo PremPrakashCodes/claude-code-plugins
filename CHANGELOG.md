@@ -13,6 +13,8 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `standup` 0.1.0: `/standup:standup` writes a daily standup or weekly summary from your
+  commits and Claude Code sessions.
 - `notify` 0.2.0: Microsoft Teams alerts, and `/notify:setup` to set up each channel. It
   finds the Telegram chat ID by itself.
 - `notify` 0.1.2: on macOS, the first alert explains how to allow notifications and

@@ -53,6 +53,21 @@ secrets. It gives Claude the status of each channel, never a secret.
 Hooks run in the background, except for those two commands, and always exit 0, so a failed
 alert never disturbs the session. Errors are logged without URLs or tokens.
 
+## standup Runtime
+
+The `standup` plugin is one command. `/standup:standup` has Claude run `src/standup.py`,
+which prints a report that Claude turns into the update:
+
+1. `digest.period.parse()` turns the requested period into a start and end time.
+2. `digest.sessions.collect()` reads the prompts, title, and last reply of each session in
+   the period from Claude Code's transcripts.
+3. `digest.gitlog.collect()` reads the user's own commits in every known repository.
+   Worktrees of one repository count as one project.
+4. `digest.cli.render()` groups it by project, shortened to a fixed number of items.
+
+The script only reads and never uses the network. A project that can't be read is skipped,
+or named under "Notes" in the report.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.

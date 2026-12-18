@@ -1,0 +1,13 @@
+{
+  "name": "standup",
+  "description": "Write your daily standup or weekly summary from your git commits and Claude Code sessions. Pure Python, standard library only.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Prem Prakash Sharma",
+    "url": "https://github.com/PremPrakashCodes"
+  },
+  "commands": [
+    "./commands/standup.md"
+  ],
+  "license": "MIT"
+}

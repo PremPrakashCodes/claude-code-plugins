@@ -8,6 +8,7 @@ lives in its own directory under `plugins/`.
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | [status-line](plugins/status-line) | Shows model, git, context usage, rate limits, cost, and live activity below your prompt.                                 |
 | [notify](plugins/notify)           | Alerts you on the desktop, in Slack, Teams, or Telegram, or on your phone when Claude finishes or needs your permission. |
+| [standup](plugins/standup)         | Writes your standup or weekly summary from your commits and Claude Code sessions.                                        |
 
 ## Install
 
@@ -22,17 +23,18 @@ Then install the plugins you want, and reload:
 ```text
 /plugin install status-line
 /plugin install notify
+/plugin install standup
 /reload-plugins
 ```
 
-Finish with each plugin's setup command:
+Finish with the setup commands. `standup` needs none:
 
 ```text
 /status-line:setup
 /notify:setup
 ```
 
-Both need Python 3.8 or newer on your PATH. `status-line` can use
+All need Python 3.8 or newer on your PATH. `status-line` can use
 [`uv`](https://docs.astral.sh/uv/) instead.
 
 ## status-line
@@ -71,6 +73,18 @@ Worked for 4m 12s               Claude needs your permission to use Bash
 
 [Read more](plugins/notify/README.md).
 
+## standup
+
+Your update, written from your commits and Claude Code sessions in every project:
+
+```text
+/standup:standup              # since the previous working day
+/standup:standup week         # the last 7 days
+/standup:standup today here   # only this project
+```
+
+[Read more](plugins/standup/README.md).
+
 ## Update
 
 In your terminal:
@@ -79,6 +93,7 @@ In your terminal:
 claude plugin marketplace update PremPrakashCodes
 claude plugin update status-line@PremPrakashCodes
 claude plugin update notify@PremPrakashCodes
+claude plugin update standup@PremPrakashCodes
 ```
 
 Then run `/reload-plugins` in any open session. After updating `status-line`, also run
@@ -97,6 +112,11 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |   |   |-- commands/            # /notify:setup and /notify:test
 |   |   |-- hooks/               # Events that trigger an alert
 |   |   |-- src/notifier/        # Runtime package
+|   |   `-- tests/               # Unit tests
+|   |-- standup/
+|   |   |-- .claude-plugin/      # Plugin manifest
+|   |   |-- commands/            # /standup:standup
+|   |   |-- src/digest/          # Runtime package
 |   |   `-- tests/               # Unit tests
 |   `-- status-line/
 |       |-- .claude-plugin/      # Plugin manifest
@@ -156,6 +176,7 @@ Claude Code installs plugins from the default branch, so pushing to `main` relea
 - [status-line](plugins/status-line/README.md) - options, themes, presets, and
   troubleshooting.
 - [notify](plugins/notify/README.md) - channels, settings, privacy, and troubleshooting.
+- [standup](plugins/standup/README.md) - periods, what it reads, and privacy.
 - [Architecture](docs/ARCHITECTURE.md) - project boundaries, runtime flow, and
   extension points.
 - [Contributing](CONTRIBUTING.md) - local workflow, coding standards, and PR
