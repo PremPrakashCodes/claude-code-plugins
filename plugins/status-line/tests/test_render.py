@@ -99,6 +99,21 @@ class TestRender(unittest.TestCase):
         )
         self.assertEqual(visible(screenshot_payload(), cfg), "5h: 94%")
 
+    def test_usage_pace(self):
+        def line(used, left, window="5h", source="five_hour"):
+            limits = {source: {"used_percentage": used, "resets_at": FIXED_NOW + left}}
+            usage = {"showPace": True, "showReset": False, "windows": [window]}
+            return visible({"rate_limits": limits}, build_config(segments=["usage"], usage=usage))
+
+        half = 2.5 * 3600
+        self.assertEqual(line(60, half), "5h: 60% →120%")
+        self.assertEqual(line(45, half), "5h: 45% →90%")
+        self.assertEqual(line(40, half), "5h: 40%")  # on track
+        self.assertEqual(line(9, 4.9 * 3600), "5h: 9%")  # too early to tell
+        self.assertEqual(line(60, -5), "5h: 60%")  # reset already passed
+        self.assertEqual(line(60, 3.5 * 86400, "7d", "seven_day"), "7d: 60% →120%")
+        self.assertEqual(line(60, half, "spend", "spend_limit"), "spend: 60%")  # unknown length
+
     def test_segment_order_respected(self):
         cfg = build_config(segments=["context", "model"], context={"value": "percent"})
         line = visible(screenshot_payload(), cfg)

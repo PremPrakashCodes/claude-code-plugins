@@ -69,7 +69,7 @@ Pick the questions that match what the user wants.
    merged.
 
 2. **Segments & order** - which of `model, project, git, context, usage, cost,
-session, effort, cache, pr, agent, worktree, vim, name` to show and in what order (the `"segments"` array; order
+session, effort, cache, pr, agent, worktree, vim, name, tools, agents, todos` to show and in what order (the `"segments"` array; order
    matters, omit a name to hide it, add `"newline"` to continue on the next row).
 
 3. **Progress-bar style** - `"context.barStyle"` (and optionally
@@ -89,7 +89,8 @@ session, effort, cache, pr, agent, worktree, vim, name` to show and in what orde
    `"usage.labels"` to rename them, e.g. `{"7d": "weekly"}`. Other usage keys:
    `value` (`percent`/`remaining`), `bar` (true/false), `showReset` (the
    `(2h 17m)` countdown), `resetFormat` (`relative`/`absolute`),
-   `showSpendAmount` (dollars next to the spend percentage).
+   `showSpendAmount` (dollars next to the spend percentage), `showPace`
+   (`→130%` when the current rate would end at 90% or more by the reset).
 
 6. **Theme** - `"theme"`: `default, nord, dracula, gruvbox, mono`. For finer
    control, set individual roles under `"colors"`, e.g.
@@ -114,6 +115,13 @@ session, effort, cache, pr, agent, worktree, vim, name` to show and in what orde
 11. **Vim** - if the user enables the `vim` segment, offer to set
     `"hideVimModeIndicator": true` under `statusLine` in `settings.json` so the
     mode is not shown twice.
+
+12. **Live activity** - the `todos`, `agents` and `tools` segments, best added
+    after a `"newline"` as their own row. Options: `"tools.showTarget"`,
+    `"tools.maxDone"` (0 hides finished tools), `"tools.hide"` (tool names),
+    `"agents.max"`, `"agents.showDescription"`, `"todos.maxWidth"`. When enabling
+    these, offer to lower `statusLine.refreshInterval` in `settings.json` to 5
+    seconds so they stay current.
 
 ## Writing the file
 

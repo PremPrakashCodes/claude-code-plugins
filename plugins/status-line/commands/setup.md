@@ -162,8 +162,9 @@ Ask (AskUserQuestion) which preset to start from:
 
 - **essential** *(recommended)* - model, project, git, context, usage
 - **minimal** - model + context %
-- **full** - two rows; adds effort, PR, prompt cache, cost, session, agent and worktree,
-  git file stats, context shown as both
+- **full** - two rows plus a live activity row (todos, subagents, tools); adds effort, PR,
+  prompt cache, cost, session, agent and worktree, git file stats, usage pace, context
+  shown as both
 
 If a config file already exists, leave it untouched unless the user explicitly
 asks to reset it; setup is often re-run after plugin updates and must not wipe

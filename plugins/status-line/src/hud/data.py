@@ -12,6 +12,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import Any
 
+from .transcript import Activity
+
 
 @dataclass
 class Window:
@@ -26,6 +28,7 @@ class Window:
 @dataclass
 class HudData:
     session_id: str = ""
+    transcript_path: str = ""
     model_display: str = ""
     model_id: str = ""
     cwd: str = ""
@@ -50,6 +53,7 @@ class HudData:
     cache_hit_ratio: float | None = None  # 0-1
     cache_warm: bool = False
     cache_expires_at: float | None = None  # unix seconds
+    activity: Activity | None = None  # read from transcript_path when a segment needs it
 
 
 def _get(d: Any, *path: str, default: Any = None) -> Any:
@@ -82,6 +86,7 @@ def parse(stdin_json: dict[str, Any]) -> HudData:
 
     session_id = d.get("session_id")
     data.session_id = session_id if isinstance(session_id, str) else ""
+    data.transcript_path = _str(d.get("transcript_path"))
     data.model_display = _get(d, "model", "display_name", default="") or ""
     data.model_id = _get(d, "model", "id", default="") or ""
 

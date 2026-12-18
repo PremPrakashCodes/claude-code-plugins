@@ -35,6 +35,7 @@
     "barWidth": 8,
     "showReset": true,
     "resetFormat": "relative",
+    "showPace": false,
     "warnThreshold": 75,
     "critThreshold": 90
   },
@@ -63,6 +64,21 @@
   "pr": {
     "showState": true,
     "link": true
+  },
+
+  "tools": {
+    "showTarget": true,
+    "maxDone": 4,
+    "hide": ["Poll"]
+  },
+
+  "agents": {
+    "max": 3,
+    "showDescription": true
+  },
+
+  "todos": {
+    "maxWidth": 40
   },
 
   "colors": {},

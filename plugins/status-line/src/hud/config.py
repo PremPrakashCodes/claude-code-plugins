@@ -28,7 +28,8 @@ DEFAULTS: dict[str, Any] = {
     # Columns kept free: Claude Code pads the line by 4. Add 2x statusLine.padding.
     "widthMargin": 4,
     # Segment order. Remove an entry to hide it. Known: model, project, git,
-    # context, usage, cost, session, effort, cache, pr, agent, worktree, vim, name.
+    # context, usage, cost, session, effort, cache, pr, agent, worktree, vim, name,
+    # tools, agents, todos.
     # Add "newline" between entries to continue on the next row.
     "segments": ["model", "project", "git", "context", "usage"],
     "model": {
@@ -57,6 +58,7 @@ DEFAULTS: dict[str, Any] = {
         "barWidth": 8,
         "showReset": True,  # the "(2h 17m)" countdown
         "resetFormat": "relative",  # "relative" | "absolute"
+        "showPace": False,  # "→130%" when the current rate ends at 90% or more by the reset
         "warnThreshold": 75,
         "critThreshold": 90,
     },
@@ -80,6 +82,19 @@ DEFAULTS: dict[str, Any] = {
     "pr": {
         "showState": True,  # approved / pending / changes requested / draft
         "link": True,  # clickable in terminals with OSC 8 support
+    },
+    # tools, agents and todos read the session transcript.
+    "tools": {
+        "showTarget": True,  # the file, pattern or command of a running tool
+        "maxDone": 4,  # finished tools to count ("✓ Read ×3"); 0 hides them
+        "hide": ["Poll"],  # tool names to leave out
+    },
+    "agents": {
+        "max": 3,  # running agents, then those that finished in the last minute
+        "showDescription": True,
+    },
+    "todos": {
+        "maxWidth": 40,  # characters of the current todo to show
     },
     # Per-role color overrides applied on top of the active theme.
     "colors": {},
@@ -114,7 +129,7 @@ _BASE_ROLES: dict[str, Any] = {
     "5h": "brightBlue",
     "7d": "brightMagenta",
     "spend": "brightCyan",
-    "info": "cyan",  # effort, pr, agent, worktree, vim, name
+    "info": "cyan",  # effort, pr, agent, worktree, vim, name, tools, agents, todos
     "usageWarn": "brightMagenta",
     "usageCrit": "red",
 }
@@ -223,8 +238,13 @@ PRESETS: dict[str, dict[str, Any]] = {
             "cache",
             "cost",
             "session",
+            "newline",
+            "todos",
+            "agents",
+            "tools",
         ],
         "context": {"value": "both"},
+        "usage": {"showPace": True},
         "session": {"showDuration": True, "showLines": True},
         "git": {"showFileStats": True},
     },

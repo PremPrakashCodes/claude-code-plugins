@@ -13,6 +13,9 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `status-line` 0.4.0: `tools`, `agents`, and `todos` segments show live activity from
+  the session transcript, and `usage.showPace` projects usage to the reset. Both are
+  part of the `full` preset.
 - `status-line` 0.3.0: `rowGap` adds blank rows between HUD rows, and
   `bottomGap` adds them below the HUD.
 - `status-line` 0.2.0: `effort`, `cache`, `pr`, `agent`, `worktree`, `vim`, and

@@ -41,6 +41,8 @@ Requires Python 3.8+ **or** [uv](https://docs.astral.sh/uv/) on your PATH.
 - Context window usage with selectable progress-bar styles.
 - 5-hour and 7-day rate-limit windows with reset countdowns.
 - Spend-limit usage behind a Claude apps gateway.
+- Optional live activity: running tools, subagents, and todo progress.
+- Optional usage pace: where each rate-limit window is heading by its reset.
 - Optional cost, duration, and line-change session details.
 - Optional effort, prompt-cache, pull request, agent, worktree, vim, and session
   name segments.
@@ -77,7 +79,7 @@ Top-level options:
 | `separator`       | string                                          | Text between compact segments. Default: space, pipe, space.                                                                                                                                                                |
 | `theme`           | `default`, `nord`, `dracula`, `gruvbox`, `mono` | Base color theme.                                                                                                                                                                                                          |
 | `pathLevels`      | number                                          | Directory levels shown in the project segment.                                                                                                                                                                             |
-| `segments`        | array                                           | Segment order. Known segments: `model`, `project`, `git`, `context`, `usage`, `cost`, `session`, `effort`, `cache`, `pr`, `agent`, `worktree`, `vim`, `name`. Omit a segment to hide it; add `newline` to start a new row. |
+| `segments`        | array                                           | Segment order. Known segments: `model`, `project`, `git`, `context`, `usage`, `cost`, `session`, `effort`, `cache`, `pr`, `agent`, `worktree`, `vim`, `name`, `tools`, `agents`, `todos`. Omit a segment to hide it; add `newline` to start a new row. |
 | `widthMargin`     | number                                          | Columns kept free at the end of the line. Default: 4, the spacing Claude Code adds. If you set `statusLine.padding`, add twice its value.                                                                                  |
 | `colors`          | object                                          | Per-role color overrides applied on top of the active theme.                                                                                                                                                               |
 | `customBarFilled` | string or `null`                                | Overrides the filled glyph for standard bar styles.                                                                                                                                                                        |
@@ -116,6 +118,7 @@ Usage-window options:
 | `usage.barWidth`        | number                 | Width of usage progress bars.                                      |
 | `usage.showReset`       | boolean                | Shows or hides the reset countdown.                                |
 | `usage.resetFormat`     | `relative`, `absolute` | Reset time display, for example `2h 17m` or `14:30`.               |
+| `usage.showPace`        | boolean                | Adds where usage is heading, for example `→130%`. Off by default.  |
 | `usage.warnThreshold`   | number                 | Percent where usage color changes to warning.                      |
 | `usage.critThreshold`   | number                 | Percent where usage color changes to critical.                     |
 
@@ -128,6 +131,10 @@ Git options:
 | `git.showAheadBehind` | boolean            | Shows ahead/behind counts.                              |
 | `git.showFileStats`   | boolean            | Shows modified, added, deleted, and untracked counts.   |
 | `git.wrap`            | `[prefix, suffix]` | Text around the branch name. Default: `["git:(", ")"]`. |
+
+With `usage.showPace`, `5h: 60% →120%` means that at the window's average rate so far,
+usage would reach 120% of the limit before the reset. It appears only from a projected
+90%, once at least 10% is used, and only for the `5h` and `7d` windows.
 
 Cost and session options:
 
@@ -154,6 +161,33 @@ model's full window. The HUD shows the matching token limit, such as `184k/400k 
 Claude Code does not send that limit, so it is worked out from the tokens used and the
 percentage; below 5% the full window is shown instead. Set `context.percentOf` to
 `window` to measure against the full window, such as `184k/1.0M 18%`.
+
+### Live Activity
+
+Three segments, off by default, show what Claude is doing. They work best on their own
+row, which disappears when there is nothing to show:
+
+```text
+▸ Fix token refresh (1/3) | ◐ Explore: Find auth code (2m 15s) | ◐ Edit: auth.py | ✓ Read ×3
+```
+
+```json
+{
+  "segments": ["model", "project", "git", "context", "usage", "newline", "todos", "agents", "tools"]
+}
+```
+
+| Segment  | Shows                                                                       | Options                                          |
+| -------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| `todos`  | The current todo and how many are done.                                     | `todos.maxWidth`                                 |
+| `agents` | Running subagents with elapsed time, and those finished in the last minute. | `agents.max`, `agents.showDescription`           |
+| `tools`  | Running tools, and how often each finished in the current turn.             | `tools.showTarget`, `tools.maxDone`, `tools.hide` |
+
+- Claude Code refreshes the line on events and every `statusLine.refreshInterval` seconds.
+  Lower that in `settings.json`, for example to 5, to keep running tools and times current.
+- `tools.showTarget` shows the start of Bash commands. Turn it off when sharing your screen.
+- These segments read the local session transcript. Its format is not documented, so a
+  Claude Code update may hide them until this plugin is updated.
 
 ### Bar Styles
 
@@ -209,7 +243,7 @@ bold, dim, faint, italic, underline, blink, reverse, strike
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `minimal`   | `model` + `context`, with context shown as percent.                                                                                        |
 | `essential` | Default set: `model`, `project`, `git`, `context`, `usage`.                                                                                |
-| `full`      | Two rows. Adds `effort`, `pr`, `cache`, `cost`, `session`, `agent`, `worktree`, context `both`, git file stats, duration, and line counts. |
+| `full`      | Two rows, plus a live activity row. Adds usage pace, `effort`, `pr`, `cache`, `cost`, `session`, `agent`, `worktree`, context `both`, git file stats, duration, and line counts. |
 
 ### Example Config
 
@@ -281,6 +315,7 @@ The runtime package is intentionally small:
 | `hud/colors.py`  | ANSI color parsing, control-character stripping        |
 | `hud/bars.py`    | Progress bar styles                                    |
 | `hud/gitinfo.py` | Best-effort git status probing                         |
+| `hud/transcript.py` | Tools, agents, and todos from the session transcript |
 
 See the repository [architecture guide](../../docs/ARCHITECTURE.md) for broader
 maintainer guidance.

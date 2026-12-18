@@ -43,6 +43,7 @@ Runtime flow:
 - User config is partial and deep-merged over defaults.
 - Rendering is fail-silent: blank or degraded output is better than a prompt
   traceback.
+- The session transcript is read only when a segment needs it, and only its last 16 MB.
 - Git integration is best-effort and bounded by short subprocess timeouts.
 - Tests should be deterministic, stripping ANSI codes and pinning time when
   needed.

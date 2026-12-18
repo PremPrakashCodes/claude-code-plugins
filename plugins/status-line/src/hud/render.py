@@ -6,10 +6,10 @@ import os
 import time
 from typing import Any, Callable
 
-from . import bars, gitinfo
+from . import bars, gitinfo, transcript
 from .colors import RESET, colorize, hyperlink, visible_len
-from .data import HudData
-from .formatting import format_cost, format_duration, humanize_tokens
+from .data import HudData, Window
+from .formatting import format_cost, format_duration, format_elapsed, humanize_tokens, shorten
 
 
 def _threshold_color(percent: float, cfg: dict[str, Any], ok: Any, warn: Any, crit: Any) -> Any:
@@ -209,6 +209,12 @@ def _seg_usage(data, config, theme) -> list[str]:
             )
         piece += colorize(f"{shown:.0f}%", color)
 
+        if cfg.get("showPace"):
+            projected = _projected_percent(window, info, now)
+            if projected is not None and projected >= 90:
+                role = "usageCrit" if projected > 100 else "usageWarn"
+                piece += " " + colorize(f"→{min(projected, 999):.0f}%", theme[role])
+
         if cfg.get("showSpendAmount") and info.used_usd is not None and info.limit_usd is not None:
             amount = f"{format_cost(info.used_usd)}/{format_cost(info.limit_usd)}"
             piece += " " + colorize(amount, theme["valueDim"])
@@ -219,6 +225,22 @@ def _seg_usage(data, config, theme) -> list[str]:
                 piece += " " + colorize(f"({reset})", theme["label"])
         cells.append(piece)
     return cells
+
+
+_WINDOW_SECONDS = {"5h": 5 * 3600, "7d": 7 * 86400}
+
+
+def _projected_percent(window: str, info: Window, now: float) -> float | None:
+    """Where usage ends up at the reset if it continues at the window's average rate.
+
+    None when that can't be told: no reset time, an unknown window length, or usage
+    below 10%, where a projection is mostly noise.
+    """
+    length = _WINDOW_SECONDS.get(window)
+    if not length or not info.resets_at or info.used_percent is None or info.used_percent < 10:
+        return None
+    elapsed = length - (info.resets_at - now)
+    return info.used_percent * length / elapsed if 0 < elapsed < length else None
 
 
 def _format_reset(resets_at: float, now: float, mode: str) -> str:
@@ -281,6 +303,90 @@ def _seg_pr(data, config, theme) -> str | None:
     return text
 
 
+def _activity(data: HudData) -> transcript.Activity:
+    if data.activity is None:
+        data.activity = transcript.read(data.transcript_path)
+    return data.activity
+
+
+def _limit(cfg: dict[str, Any], key: str) -> int:
+    value = cfg.get(key)
+    return value if isinstance(value, int) and value > 0 else 0
+
+
+def _tool_name(name: str) -> str:
+    return name.rsplit("__", 1)[-1] if name.startswith("mcp__") else name
+
+
+def _seg_tools(data, config, theme) -> list[str]:
+    cfg = config["tools"]
+    hidden = cfg.get("hide") or []
+    activity = _activity(data)
+    cells: list[str] = []
+    running = [t for t in activity.running.values() if t.name not in hidden]
+    for tool in running[-2:]:
+        cell = (
+            colorize("◐", theme["contextWarn"])
+            + " "
+            + colorize(_tool_name(tool.name), theme["info"])
+        )
+        if cfg.get("showTarget", True) and tool.target:
+            cell += colorize(f": {shorten(tool.target, 24)}", theme["label"])
+        cells.append(cell)
+    done = [(name, n) for name, n in activity.done.most_common() if name not in hidden]
+    for name, count in done[: _limit(cfg, "maxDone")]:
+        cells.append(
+            colorize("✓", theme["contextOk"])
+            + f" {colorize(_tool_name(name), theme['info'])} "
+            + colorize(f"×{count}", theme["label"])
+        )
+    return cells
+
+
+# A finished agent stays visible this long. One "running" for hours was most likely
+# lost with the session that started it.
+_AGENT_DONE_SECONDS = 60
+_AGENT_STALE_SECONDS = 6 * 3600
+
+
+def _seg_agents(data, config, theme) -> list[str]:
+    cfg = config["agents"]
+    now = time.time()
+    agents = list(_activity(data).agents.values())
+    running = [
+        a
+        for a in agents
+        if a.ended is None and (a.started is None or now - a.started < _AGENT_STALE_SECONDS)
+    ]
+    recent = [a for a in agents if a.ended is not None and now - a.ended < _AGENT_DONE_SECONDS]
+    cells: list[str] = []
+    for agent in (running[::-1] + recent[::-1])[: _limit(cfg, "max")]:
+        icon, role = ("◐", "contextWarn") if agent.ended is None else ("✓", "contextOk")
+        cell = colorize(icon, theme[role]) + " " + colorize(shorten(agent.kind, 24), theme["info"])
+        if cfg.get("showDescription", True) and agent.description:
+            cell += colorize(f": {shorten(agent.description, 40)}", theme["label"])
+        if agent.started is not None:
+            end = now if agent.ended is None else agent.ended
+            cell += colorize(f" ({format_elapsed(end - agent.started)})", theme["label"])
+        cells.append(cell)
+    return cells
+
+
+def _seg_todos(data, config, theme) -> str | None:
+    todos = list(_activity(data).todos.values())
+    if not todos:
+        return None
+    done = sum(t.status == "completed" for t in todos)
+    progress = colorize(f"({done}/{len(todos)})", theme["label"])
+    if done == len(todos):
+        return colorize("✓ todos", theme["contextOk"]) + " " + progress
+    # The task in progress, or else the next one up.
+    current = next((t for t in todos if t.status == "in_progress"), None)
+    current = current or next(t for t in todos if t.status == "pending")
+    text = shorten(current.text, _limit(config["todos"], "maxWidth") or 40)
+    return f"{colorize('▸', theme['contextWarn'])} {colorize(text, theme['info'])} {progress}"
+
+
 def _info_segment(attr: str, prefix: str = "") -> Callable:
     """A segment that shows one text field of HudData, or nothing when it is empty."""
 
@@ -310,6 +416,9 @@ _RENDERERS: dict[str, Callable] = {
     "worktree": _info_segment("worktree", "wt:"),
     "vim": _info_segment("vim_mode"),
     "name": _info_segment("session_name"),
+    "tools": _seg_tools,
+    "agents": _seg_agents,
+    "todos": _seg_todos,
 }
 
 

@@ -34,6 +34,20 @@ def format_duration(seconds: float) -> str:
     return "<1m"
 
 
+def format_elapsed(seconds: float) -> str:
+    """Like format_duration, but with seconds below an hour: '45s', '2m 15s', '1h 5m'."""
+    total = int(max(0, seconds))
+    if total >= 3600:
+        return format_duration(total)
+    minutes, secs = divmod(total, 60)
+    return f"{minutes}m {secs}s" if minutes else f"{secs}s"
+
+
+def shorten(text: str, width: int) -> str:
+    """Cut ``text`` to ``width`` characters, ending in an ellipsis when cut."""
+    return text if len(text) <= width else text[: max(0, width - 1)].rstrip() + "…"
+
+
 def format_cost(amount: object, label: str = "$") -> str:
     try:
         return f"{label}{float(amount):.2f}"

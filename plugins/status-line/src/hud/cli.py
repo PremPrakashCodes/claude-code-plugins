@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import bars
+from . import bars, transcript
 from . import config as config_mod
 from . import data as data_mod
 from . import render as render_mod
@@ -65,10 +65,28 @@ def _demo_payload() -> dict[str, Any]:
     }
 
 
-def _render(payload: dict[str, Any], config_path: Path | None = None) -> str:
+def _demo_activity() -> transcript.Activity:
+    activity = transcript.Activity()
+    activity.running["1"] = transcript.Tool("Edit", "auth.py")
+    activity.done.update({"Read": 3, "Grep": 2})
+    activity.agents["2"] = transcript.Agent("Explore", "Find auth code", time.time() - 135)
+    activity.todos = {
+        "1": transcript.Todo("Reproduce the bug", "completed"),
+        "2": transcript.Todo("Fix token refresh", "in_progress"),
+        "3": transcript.Todo("Add tests"),
+    }
+    return activity
+
+
+def _render(
+    payload: dict[str, Any],
+    config_path: Path | None = None,
+    activity: transcript.Activity | None = None,
+) -> str:
     config = config_mod.load(config_path)
     theme = config_mod.resolve_theme(config)
     parsed = data_mod.parse(payload)
+    parsed.activity = activity
     return render_mod.render(parsed, config, theme)
 
 
@@ -97,7 +115,7 @@ def main(argv: list[str] | None = None) -> None:
 
     if "--demo" in args:
         try:
-            print(_render(_demo_payload(), config_path))
+            print(_render(_demo_payload(), config_path, _demo_activity()))
         except Exception:
             # Even the preview must never dump a traceback.
             print("")
