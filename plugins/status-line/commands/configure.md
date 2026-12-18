@@ -81,8 +81,8 @@ session, effort, cache, pr, agent, worktree, vim, name` to show and in what orde
 
 4. **Context value** - `"context.value"`: `tokens` (86k/1.0M), `percent`,
    `both`, or `none`. Label via `"context.label"` (default `ctx`).
-   `"context.percentOf"`: `autocompact` (what Claude Code reports) or `window`
-   (share of the model's full context window).
+   `"context.percentOf"`: `autocompact` (usage up to the auto-compact point)
+   or `window` (usage of the model's full context window).
 
 5. **Usage windows & labels** - `"usage.windows"` (subset of `["5h","7d","spend"]`;
    `spend` appears only behind a Claude apps gateway with a spend limit) and

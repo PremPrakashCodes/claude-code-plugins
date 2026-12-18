@@ -38,8 +38,8 @@ DEFAULTS: dict[str, Any] = {
     "context": {
         "label": "ctx",
         "value": "tokens",  # "tokens" (86k/1.0M) | "percent" | "both" | "none"
-        # "autocompact" -> the percentage Claude Code reports (2.1.336+: of the
-        # auto-compact window) | "window" -> of the model's full context window
+        # What the bar, percentage and token limit measure: "autocompact" -> the
+        # point where Claude Code compacts | "window" -> the full context window
         "percentOf": "autocompact",
         "bar": True,
         "barStyle": "rounded",  # any name from bars.available_styles()

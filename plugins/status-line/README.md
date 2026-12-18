@@ -96,7 +96,7 @@ Context options:
 | ----------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
 | `context.label`         | string                              | Label before the context usage, default `ctx`.                                            |
 | `context.value`         | `tokens`, `percent`, `both`, `none` | Shows token count, percent, both, or hides the value.                                     |
-| `context.percentOf`     | `autocompact`, `window`             | Base for the bar and percent: the figure Claude Code reports, or the full context window. |
+| `context.percentOf`     | `autocompact`, `window`             | Base for the bar, percent, and token limit: the auto-compact point, or the full window.   |
 | `context.bar`           | boolean                             | Shows or hides the context progress bar.                                                  |
 | `context.barStyle`      | bar style                           | Progress-bar style. See [Bar Styles](#bar-styles).                                        |
 | `context.barWidth`      | number                              | Width of the context progress bar.                                                        |
@@ -149,9 +149,11 @@ Other segments, all off by default and hidden when Claude Code sends no data:
 | `vim`      | Vim mode. Set `statusLine.hideVimModeIndicator` to avoid showing it twice.          | none                      |
 | `name`     | Session name.                                                                       | none                      |
 
-Since Claude Code 2.1.336 the reported context percentage is measured against the
-auto-compact window, so it can be higher than the token count over the full window
-suggests. Set `context.percentOf` to `window` to measure against the full window.
+Claude Code 2.1.336+ reports context usage against the auto-compact window, not the
+model's full window. The HUD shows the matching token limit, such as `184k/400k 46%`.
+Claude Code does not send that limit, so it is worked out from the tokens used and the
+percentage; below 5% the full window is shown instead. Set `context.percentOf` to
+`window` to measure against the full window, such as `184k/1.0M 18%`.
 
 ### Bar Styles
 

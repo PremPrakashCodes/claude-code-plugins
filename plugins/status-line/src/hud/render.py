@@ -103,6 +103,27 @@ def _seg_git(data, config, theme) -> str | None:
     )
 
 
+def _context_limit(data: HudData, percent: float | None, cfg: dict[str, Any]) -> int:
+    """The token limit ``percent`` is measured against, so the two agree on screen.
+
+    Claude Code reports usage of the auto-compact window but not that window's size.
+    Work it out from the tokens used, taking the roundest size that fits a
+    whole-number percentage. Below 5% that is too imprecise: use the full window.
+    """
+    window = data.context_window
+    if not window or percent is None or percent < 5 or cfg.get("percentOf") == "window":
+        return window
+    low = 100 * data.total_tokens / (percent + 0.5)
+    high = 100 * data.total_tokens / (percent - 0.5)
+    if not data.total_tokens or high >= window:  # measured against the full window
+        return window
+    for step in (100_000, 50_000, 10_000, 5_000):
+        size = round(100 * data.total_tokens / percent / step) * step
+        if low <= size <= high:
+            return size
+    return round(100 * data.total_tokens / percent)
+
+
 def _seg_context(data, config, theme) -> str | None:
     cfg = config["context"]
     percent = data.context_percent
@@ -133,19 +154,20 @@ def _seg_context(data, config, theme) -> str | None:
         )
 
     value_mode = cfg.get("value", "tokens")
-    value = _context_value(data, percent, value_mode, color, theme)
+    limit = _context_limit(data, percent, cfg)
+    value = _context_value(data, percent, limit, value_mode, color, theme)
     if value:
         parts.append(value)
 
     return " ".join(p for p in parts if p) or None
 
 
-def _context_value(data, percent, mode, color, theme) -> str:
+def _context_value(data, percent, limit, mode, color, theme) -> str:
     if mode == "none":
         return ""
     tokens = colorize(humanize_tokens(data.total_tokens), color)
-    if data.context_window:
-        tokens += colorize(f"/{humanize_tokens(data.context_window)}", theme["valueDim"])
+    if limit:
+        tokens += colorize(f"/{humanize_tokens(limit)}", theme["valueDim"])
     if percent is None:
         return tokens
     pct = colorize(f"{percent:.0f}%", color)

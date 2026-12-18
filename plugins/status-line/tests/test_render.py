@@ -260,6 +260,31 @@ class TestRender(unittest.TestCase):
         window["used_percentage"] = 10
         self.assertEqual(visible({"context_window": window}, cfg), "ctx ▰▱▱▱▱▱▱▱▱▱ 500k 10%")
 
+    def test_token_limit_matches_percentage(self):
+        def shown(tokens, percent, size=1_000_000, base="autocompact"):
+            window = {
+                "context_window_size": size,
+                "used_percentage": percent,
+                "current_usage": {"input_tokens": tokens},
+            }
+            cfg = build_config(
+                segments=["context"], context={"value": "both", "bar": False, "percentOf": base}
+            )
+            return visible({"context_window": window}, cfg)
+
+        self.assertEqual(shown(184_000, 46), "ctx 184k/400k 46%")
+        self.assertEqual(shown(155_000, 39), "ctx 155k/400k 39%")
+        self.assertEqual(shown(184_000, 46, base="window"), "ctx 184k/1.0M 18%")
+        self.assertEqual(shown(184_000, 18), "ctx 184k/1.0M 18%")  # auto-compact off
+        self.assertEqual(shown(8_000, 2), "ctx 8k/1.0M 2%")  # too early to tell
+        self.assertEqual(shown(0, 0), "ctx 0/1.0M 0%")
+        # The inferred limit stays put as usage grows.
+        for size in (200_000, 1_000_000):
+            for percent in range(5, 100):
+                limit = size * 4 // 10
+                line = shown(limit * percent // 100, percent, size=size)
+                self.assertIn(f"/{limit // 1000}k ", line)
+
     def test_unknown_segment_ignored(self):
         cfg = build_config(segments=["model", "bogus", "context"], context={"value": "percent"})
         line = visible(screenshot_payload(), cfg)

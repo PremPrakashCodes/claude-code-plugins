@@ -1,3 +1,3 @@
 """status-line: a configurable Claude Code status-line HUD (Python stdlib only)."""
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
