@@ -9,6 +9,10 @@
     {
       "name": "status-line",
       "source": "./plugins/status-line"
+    },
+    {
+      "name": "notify",
+      "source": "./plugins/notify"
     }
   ]
 }

@@ -1,0 +1,69 @@
+{
+  "name": "notify",
+  "description": "Get a desktop, sound, Slack, Telegram, or phone alert when Claude finishes or needs your permission. Pure Python, standard library only.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Prem Prakash Sharma",
+    "url": "https://github.com/PremPrakashCodes"
+  },
+  "commands": [
+    "./commands/test.md"
+  ],
+  "license": "MIT",
+  "userConfig": {
+    "desktop": {
+      "type": "boolean",
+      "title": "Desktop notifications",
+      "description": "Show a notification on this computer",
+      "default": true
+    },
+    "sound": {
+      "type": "boolean",
+      "title": "Sound",
+      "description": "Play a sound on this computer",
+      "default": true
+    },
+    "slack_webhook": {
+      "type": "string",
+      "title": "Slack webhook URL",
+      "description": "Slack incoming webhook, https://hooks.slack.com/services/... Leave empty to turn Slack off",
+      "sensitive": true
+    },
+    "ntfy_url": {
+      "type": "string",
+      "title": "Phone (ntfy topic URL)",
+      "description": "For example https://ntfy.sh/a-long-random-name. Subscribe to it in the ntfy app. Leave empty to turn phone alerts off",
+      "sensitive": true
+    },
+    "ntfy_token": {
+      "type": "string",
+      "title": "ntfy access token",
+      "description": "Only for a protected ntfy topic",
+      "sensitive": true
+    },
+    "telegram_token": {
+      "type": "string",
+      "title": "Telegram bot token",
+      "description": "From @BotFather. Leave empty to turn Telegram off",
+      "sensitive": true
+    },
+    "telegram_chat_id": {
+      "type": "string",
+      "title": "Telegram chat ID",
+      "description": "The chat the bot sends to, for example 123456789"
+    },
+    "min_seconds": {
+      "type": "number",
+      "title": "Minimum task time (seconds)",
+      "description": "Only alert that Claude finished when the task took at least this long. 0 alerts every time",
+      "default": 30,
+      "min": 0
+    },
+    "share_details": {
+      "type": "boolean",
+      "title": "Details in Slack, phone, and Telegram alerts",
+      "description": "Include the start of Claude's message. When off, they only name the project folder and what happened",
+      "default": false
+    }
+  }
+}

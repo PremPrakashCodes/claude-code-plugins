@@ -1,0 +1,121 @@
+# notify
+
+Get an alert when [Claude Code](https://claude.com/claude-code) finishes a task or needs
+your permission: on the desktop, as a sound, in Slack or Telegram, or on your phone. Pure Python,
+standard library only, no dependencies.
+
+```text
+Claude finished · shop          Claude needs you · shop
+Worked for 4m 12s               Claude needs your permission to use Bash
+```
+
+## Install
+
+From within Claude Code, with this marketplace added:
+
+```text
+/plugin install notify
+/reload-plugins
+/notify:test
+```
+
+Desktop and sound work right away. `/notify:test` sends a test alert to every channel
+that is on and reports which ones worked.
+
+Requires Python 3.8+ on your PATH. On Windows, it also needs Git Bash.
+
+## When It Alerts
+
+| Alert                      | When                                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Claude finished            | A task that took 30 seconds or more ends. Not sent while subagents are still running, since Claude will continue. |
+| Claude needs you           | A permission prompt or question has waited about six seconds without you typing.                                  |
+| Claude stopped on an error | The turn ended on an API error, such as a rate limit.                                                             |
+
+## Settings
+
+Claude Code asks for these when you enable the plugin. Change them later in `/config`.
+The Slack and ntfy values and the Telegram token are secrets, kept in Claude Code's credential store and not
+shown there: change those in `/plugin`, under notify.
+
+| Setting            | Default | What it controls                                                                                  |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------------- |
+| `desktop`          | on      | Notification on this computer.                                                                    |
+| `sound`            | on      | A different sound for finished, needs you, and error.                                             |
+| `slack_webhook`    | empty   | Slack incoming webhook URL.                                                                       |
+| `ntfy_url`         | empty   | ntfy topic URL for phone alerts.                                                                  |
+| `ntfy_token`       | empty   | Access token, only for a protected ntfy topic.                                                    |
+| `telegram_token`   | empty   | Telegram bot token.                                                                               |
+| `telegram_chat_id` | empty   | Chat the bot sends to.                                                                            |
+| `min_seconds`      | 30      | Shortest task that gets a "finished" alert. 0 alerts every time.                                  |
+| `share_details`    | off     | Adds the start of Claude's message to Slack, phone, and Telegram alerts. See [Privacy](#privacy). |
+
+### Slack
+
+1. Create an app at <https://api.slack.com/apps>, turn on **Incoming Webhooks**, and add
+   one to a channel or to a direct message with yourself.
+2. Paste its URL, `https://hooks.slack.com/services/...`, into `slack_webhook`.
+
+### Phone
+
+Phone alerts use [ntfy](https://ntfy.sh), a free, open-source app for Android and iPhone.
+
+1. Install the ntfy app and subscribe to a topic with a long, random name.
+2. Set `ntfy_url` to that topic, such as `https://ntfy.sh/a-long-random-name`.
+
+Anyone who knows the name of a public ntfy topic can read it, so treat it like a
+password. You can also use a protected topic with `ntfy_token`, or your own server.
+
+### Telegram
+
+1. In Telegram, message [@BotFather](https://t.me/BotFather), send `/newbot`, and put the
+   token it gives you in `telegram_token`.
+2. Open your new bot's chat, press **Start**, and send it any message.
+3. Open `https://api.telegram.org/bot<token>/getUpdates` in a browser, with your token in
+   place of `<token>`. Put the number after `"chat":{"id":` in `telegram_chat_id`.
+
+Anyone with the token can control the bot, so keep it private. For a group, add the bot
+to it; a group's ID is negative.
+
+## Privacy
+
+Desktop notifications show the first line of Claude's message. Slack, phone, and Telegram alerts
+leave your computer, so by default they contain only the project folder's name, what
+happened, and how long it took. Turn on `share_details` to include that first line.
+
+Nothing is sent anywhere until you set up Slack, ntfy, or Telegram.
+
+## Troubleshooting
+
+- **No desktop notification on macOS:** allow notifications for **Script Editor** in
+  System Settings > Notifications, and check that Focus is off.
+- **Linux:** desktop needs `notify-send` (libnotify). Sound needs `canberra-gtk-play` or
+  `paplay`, and the freedesktop sound theme.
+- **Over SSH or in a container:** desktop and sound would appear on the remote machine.
+  Use Slack, phone, or Telegram there.
+- **With `claude -p`:** Claude Code stops background hooks as it exits, so a "finished"
+  alert may not be sent.
+- Failed alerts never interrupt Claude. They are recorded, without secrets, in
+  `notify.log` under `~/.claude/plugins/data/`, in the folder that starts with `notify`.
+
+## Develop
+
+```bash
+cd plugins/notify
+python3 -m unittest discover -s tests
+ruff check .
+ruff format --check .
+claude --plugin-dir .   # try it in a session
+```
+
+| Module                 | Responsibility                                      |
+| ---------------------- | --------------------------------------------------- |
+| `hooks/hooks.json`     | Which Claude Code events run the plugin             |
+| `notifier/events.py`   | Decides whether an event deserves an alert          |
+| `notifier/channels.py` | Desktop, sound, Slack, phone, and Telegram delivery |
+| `notifier/config.py`   | Reads the plugin's settings                         |
+| `notifier/cli.py`      | Entry point, error log, and `/notify:test`          |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

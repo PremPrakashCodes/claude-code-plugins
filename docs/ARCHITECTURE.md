@@ -37,6 +37,19 @@ Runtime flow:
 7. Compact output is truncated by dropping trailing cells when terminal width is
    known.
 
+## notify Runtime
+
+The `notify` plugin is a set of hooks with no install step. Every hook runs
+`src/notify.py`, which reads the event from stdin:
+
+1. `notifier.config.load()` reads the plugin options Claude Code exports.
+2. `notifier.events.to_alert()` decides whether the event deserves an alert.
+   `UserPromptSubmit` only records when the turn began.
+3. `notifier.channels.deliver()` sends to every enabled channel at once.
+
+Hooks run in the background, except for `/notify:test`, and always exit 0, so a failed
+alert never disturbs the session. Errors are logged without URLs or tokens.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.

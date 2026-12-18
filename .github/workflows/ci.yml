@@ -6,13 +6,14 @@ on:
     branches: [main]
 
 jobs:
-  status-line:
-    name: status-line / Python ${{ matrix.python-version }}
-    # Newer images have no Python 3.8/3.9 builds, which the plugin supports.
+  plugins:
+    name: ${{ matrix.plugin }} / Python ${{ matrix.python-version }}
+    # Newer images have no Python 3.8/3.9 builds, which the plugins support.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        plugin: ["status-line", "notify"]
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
 
     steps:
@@ -25,17 +26,17 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install development tools
-        working-directory: plugins/status-line
+        working-directory: plugins/${{ matrix.plugin }}
         run: python -m pip install -e ".[dev]"
 
       - name: Run tests
-        working-directory: plugins/status-line
+        working-directory: plugins/${{ matrix.plugin }}
         run: python -m unittest discover -s tests
 
       - name: Lint
-        working-directory: plugins/status-line
+        working-directory: plugins/${{ matrix.plugin }}
         run: ruff check .
 
       - name: Check formatting
-        working-directory: plugins/status-line
+        working-directory: plugins/${{ matrix.plugin }}
         run: ruff format --check .
