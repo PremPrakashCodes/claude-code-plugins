@@ -1,6 +1,6 @@
 [project]
 name = "claude-kickoff"
-version = "0.1.0"
+version = "0.1.1"
 description = "Set up new projects with a structured workflow"
 readme = "README.md"
 requires-python = ">=3.8"

@@ -1,7 +1,7 @@
 {
   "name": "recall",
   "description": "Find answers from your past Claude Code sessions, with the command to resume them.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "Prem Prakash Sharma",
     "url": "https://github.com/PremPrakashCodes"

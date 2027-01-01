@@ -1,14 +1,21 @@
 ---
 name: configure
-description: Configure the status-line HUD (segments, bar style, themes, labels, layout). Use when the user wants to change what their Claude Code status line shows or how it looks, such as adding the cost, hiding git, other colors, or a second row.
+description: Configure the status-line HUD. Use when the user wants to change what their Claude Code status line shows or how it looks, such as adding the cost, hiding git, other colors, or a second row.
 argument-hint: "[what to change]"
 allowed-tools: AskUserQuestion, Bash(bash "${CLAUDE_PLUGIN_ROOT}/scripts/hud.sh":*)
+metadata: {author: Prem Prakash Sharma, tags: [status-line, customization]}
 ---
 
 # Configure the Status Line
 
+## Purpose
+
 Change the user's status-line HUD. They asked for: "$ARGUMENTS" (empty means use what they just
 said, or ask).
+
+## Requirements
+
+The HUD, installed with `/status-line:setup`.
 
 Run each command by itself, starting exactly as written, without `cd`, variables, or pipes, so that
 it needs no extra permission.
@@ -37,6 +44,21 @@ it needs no extra permission.
 4. Show the preview again, and continue until they are happy. Changes show up at the next refresh
    of the status line.
 
+For example, each of these goes after `hud.sh`:
+
+| The user asks | Command |
+| --- | --- |
+| "Show the cost" | `set segments=model,project,git,context,usage,cost`: the current segments plus the new one |
+| "Hide git" | `set segments=model,project,context,usage`: the current segments without it |
+| "Put usage on a second row" | `set segments=model,project,git,newline,context,usage` |
+| "Make the project name orange" | `set 'colors.project=#ff8800'` |
+| "Show how much of my limit is left" | `set usage.value=remaining` |
+| "Go back to the normal colors" | `unset theme` |
+
+`segments` replaces the whole list, so start from the current one. `status` prints the path of the
+config file; read `segments` there. If the file or the option is missing, the default applies:
+`model,project,git,context,usage`.
+
 Other commands, used in the same way:
 
 - `preset minimal`, `preset essential` or `preset full`: replaces the options that presets control,
@@ -46,10 +68,24 @@ Other commands, used in the same way:
   Claude Code reads from `settings.json`. It makes a backup first.
 
 Put quotes around a value with spaces or special characters, such as `'colors.project=#ff8800'` or
-`'separator= · '`. A wrong name or value is refused with the valid ones. If the config is reported as
-invalid JSON, show the user the error and let them decide; don't overwrite it.
+`'separator= · '`.
 
-If the HUD was never installed, point to `/status-line:setup`.
+## Limitations
+
+It changes only the options below. It can't add new kinds of segments, and the preview uses sample
+data, not the user's own numbers.
+
+## Troubleshooting
+
+- **A name or value is refused:** nothing was saved. The message lists the valid ones, so correct it
+  and try again.
+- **The config is not valid JSON:** show the user the error and let them decide. Don't overwrite it.
+- **"No Python found", or the HUD was never installed:** point to `/status-line:setup`.
+- **Any other error**, such as a file that can't be written: show what it printed and stop. Don't edit
+  the config or `settings.json` by hand to get around it.
+- **Saved, but the status line looks the same:** it changes at the next refresh, such as after the next
+  message. Check that the segment is in `segments`. If the preview is right but the status line is
+  not, suggest `/status-line:setup`, which refreshes the installed copy.
 
 ## Options
 
