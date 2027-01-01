@@ -7,6 +7,11 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `status-line` 0.4.3: the examples of `/status-line:configure` keep the user's other segments, and
+  hide git without changing the list.
+
 ## 2027-01-02
 
 ### Changed

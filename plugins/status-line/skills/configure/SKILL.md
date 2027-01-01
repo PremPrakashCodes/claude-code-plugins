@@ -44,20 +44,25 @@ it needs no extra permission.
 4. Show the preview again, and continue until they are happy. Changes show up at the next refresh
    of the status line.
 
-For example, each of these goes after `hud.sh`:
+`segments` replaces the whole list, so a segment that you leave out disappears. Before you set it, read
+the current list: `status` prints the path of the config file, and `segments` is in there. If the file
+or the option is missing, the default applies: `model,project,git,context,usage`. Then change only
+what the user asked for, and keep the rest in its order. For example, if the current list is
+`model,git,newline,context,usage,session`:
 
-| The user asks | Command |
+| The user asks | Command, after `hud.sh` |
 | --- | --- |
-| "Show the cost" | `set segments=model,project,git,context,usage,cost`: the current segments plus the new one |
-| "Hide git" | `set segments=model,project,context,usage`: the current segments without it |
-| "Put usage on a second row" | `set segments=model,project,git,newline,context,usage` |
+| "Show the cost" | `set segments=model,git,newline,context,usage,session,cost` |
+| "Put usage on its own row" | `set segments=model,git,newline,context,newline,usage,newline,session` |
+
+These don't touch the list:
+
+| The user asks | Command, after `hud.sh` |
+| --- | --- |
+| "Hide git" | `set git.show=false` |
 | "Make the project name orange" | `set 'colors.project=#ff8800'` |
 | "Show how much of my limit is left" | `set usage.value=remaining` |
 | "Go back to the normal colors" | `unset theme` |
-
-`segments` replaces the whole list, so start from the current one. `status` prints the path of the
-config file; read `segments` there. If the file or the option is missing, the default applies:
-`model,project,git,context,usage`.
 
 Other commands, used in the same way:
 
