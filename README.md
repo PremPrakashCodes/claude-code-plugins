@@ -9,6 +9,7 @@ plugin marketplace. Every plugin lives in its own directory under `plugins/`.
 | [notify](plugins/notify)           | Alerts you on the desktop, in Slack, Teams, or Telegram, or on your phone when Claude finishes or needs your permission. |
 | [standup](plugins/standup)         | Writes your standup or weekly summary from your commits and Claude Code sessions.                                        |
 | [recall](plugins/recall)           | Finds answers from your past Claude Code sessions, with the command to resume them.                                      |
+| [duet](plugins/duet)               | Claude and OpenAI Codex work as a team, and each does what the other can't.                                              |
 
 ## Install
 
@@ -25,10 +26,11 @@ Then install the plugins you want, and reload:
 /plugin install notify
 /plugin install standup
 /plugin install recall
+/plugin install duet
 /reload-plugins
 ```
 
-Finish with the setup commands. `standup` and `recall` need none:
+Finish with the setup commands. `standup`, `recall`, and `duet` need none:
 
 ```text
 /status-line:setup
@@ -36,7 +38,8 @@ Finish with the setup commands. `standup` and `recall` need none:
 ```
 
 All need Python 3.8 or newer on your PATH. `status-line` can use
-[`uv`](https://docs.astral.sh/uv/) instead.
+[`uv`](https://docs.astral.sh/uv/) instead. `duet` also needs the
+[Codex CLI](https://developers.openai.com/codex/cli), logged in.
 
 ## status-line
 
@@ -97,6 +100,19 @@ Answers from your past sessions, so you don't solve the same problem twice:
 
 [Read more](plugins/recall/README.md).
 
+## duet
+
+Claude and Codex as a team. They split the work by what each can do, such as images for Codex,
+ask each other for what they need, and review each other. Claude brings in Codex when it helps, or
+when you ask:
+
+```text
+/duet:team build a landing page with a photo of a mountain lake at dawn
+/duet:team find out why the login test fails now and then
+```
+
+[Read more](plugins/duet/README.md).
+
 ## Update
 
 In your terminal:
@@ -107,6 +123,7 @@ claude plugin update status-line@PremPrakashCodes
 claude plugin update notify@PremPrakashCodes
 claude plugin update standup@PremPrakashCodes
 claude plugin update recall@PremPrakashCodes
+claude plugin update duet@PremPrakashCodes
 ```
 
 Then run `/reload-plugins` in any open session. After updating `status-line`, also run
@@ -120,6 +137,11 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |-- .github/                     # Issue templates, PR template, CI
 |-- docs/                        # Architecture and maintainer docs
 |-- plugins/
+|   |-- duet/
+|   |   |-- .claude-plugin/      # Plugin manifest
+|   |   |-- skills/              # /duet:team
+|   |   |-- src/duet/            # Runtime package
+|   |   `-- tests/               # Unit tests
 |   |-- notify/
 |   |   |-- .claude-plugin/      # Plugin manifest, settings, and icon
 |   |   |-- commands/            # /notify:setup and /notify:test
@@ -196,6 +218,7 @@ Claude Code installs plugins from the default branch, so pushing to `main` relea
 - [notify](plugins/notify/README.md) - channels, settings, privacy, and troubleshooting.
 - [standup](plugins/standup/README.md) - periods, what it reads, and privacy.
 - [recall](plugins/recall/README.md) - searching, what it covers, and privacy.
+- [duet](plugins/duet/README.md) - how the two work together, what Codex may do, and privacy.
 - [Architecture](docs/ARCHITECTURE.md) - project boundaries, runtime flow, and
   extension points.
 - [Contributing](CONTRIBUTING.md) - local workflow, coding standards, and PR
