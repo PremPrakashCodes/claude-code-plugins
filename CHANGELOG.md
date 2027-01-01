@@ -7,6 +7,12 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `feature` 0.1.0: `/feature:build` explores the codebase, asks what is unclear, and agrees on a design
+  with you. Then it builds the feature, tests it, and has it reviewed. It uses more agents for bigger
+  features.
+
 ## 2027-01-02
 
 ### Added

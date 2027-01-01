@@ -141,6 +141,21 @@ as when git can't be asked, the answer is no. App caches are a fixed list, becau
 data in theirs, and are refused while the app runs. The user's keep list, in `storage.records`, comes before all rules, and
 nothing runs if it can't be read.
 
+## feature Workflow
+
+The `feature` plugin has no runtime code. It is one skill, `build`, which only the user can start, and
+three agents:
+
+1. `explorer` and `architect` report to Claude before the user approves the design, `reviewer` after the
+   feature is built. Claude itself writes all code, so that one context holds the whole change.
+2. The agents have no editing tools, but they have `Bash`, for git and searching. That they only read
+   is an instruction, not a guarantee.
+3. The skill allows in advance only reading its own reference files, so edits and commands follow the
+   user's permission settings.
+
+The skill chooses the number of agents by the size of the feature. Their descriptions name
+`/feature:build`, so that Claude doesn't start them for other work.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.

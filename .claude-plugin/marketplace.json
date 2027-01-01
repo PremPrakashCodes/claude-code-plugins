@@ -33,6 +33,10 @@
     {
       "name": "tidy",
       "source": "./plugins/tidy"
+    },
+    {
+      "name": "feature",
+      "source": "./plugins/feature"
     }
   ]
 }
