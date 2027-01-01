@@ -21,6 +21,7 @@ _TITLES = {
 _RESUMING_TASKS = ("subagent", "workflow")
 
 _STALE_SECONDS = 7 * 86400
+_ENDED = " ended"
 
 
 @dataclass
@@ -56,7 +57,11 @@ def first_line(value: Any, width: int = 160) -> str:
 
 
 class Turns:
-    """Remembers when each session's current turn began, in one small file per session."""
+    """Remembers when each session's current turn began, in one small file per session.
+
+    Prompts can arrive during a turn, from the user or from a background agent that reports
+    back. They must not restart the clock, so a turn lasts until ``end``.
+    """
 
     def __init__(self, data_dir: str) -> None:
         self._dir = Path(data_dir) / "turns" if data_dir else None
@@ -69,6 +74,9 @@ class Turns:
         path = self._file(session)
         if not path:
             return
+        elapsed = self.elapsed(session, now)
+        if elapsed is not None and elapsed < _STALE_SECONDS and not self._ended(path):
+            return
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(str(now), encoding="utf-8")
@@ -78,11 +86,30 @@ class Turns:
         except OSError:
             pass
 
+    def end(self, session: Any) -> None:
+        """The next prompt starts a new turn. The start stays, in case Claude goes on after all."""
+        path = self._file(session)
+        try:
+            if path and path.exists() and not self._ended(path):
+                with path.open("a", encoding="utf-8") as file:
+                    file.write(_ENDED)
+        except OSError:
+            pass
+
+    @staticmethod
+    def _ended(path: Path) -> bool:
+        try:
+            return path.read_text(encoding="utf-8").endswith(_ENDED)
+        except (OSError, ValueError):
+            return True
+
     def elapsed(self, session: Any, now: float) -> float | None:
         path = self._file(session)
         try:
-            return max(0.0, now - float(path.read_text(encoding="utf-8"))) if path else None
-        except (OSError, ValueError):
+            return (
+                max(0.0, now - float(path.read_text(encoding="utf-8").split()[0])) if path else None
+            )
+        except (IndexError, OSError, ValueError):
             return None
 
 
@@ -108,15 +135,22 @@ def to_alert(
     if event == "Notification":
         message = first_line(payload.get("message"))
         return Alert(NEEDS_YOU, project, "Waiting for your answer", message)
+    if event == "Interrupt":
+        turns.end(session)
+        return None
     if event == "StopFailure":
+        turns.end(session)
         error = payload.get("error")
         reason = error.replace("_", " ") if isinstance(error, str) else "unknown"
         message = first_line(payload.get("last_assistant_message"))
         return Alert(FAILED, project, f"Error: {reason}", message)
     if event == "Stop":
+        if _will_resume(payload):
+            return None
+        turns.end(session)
         elapsed = turns.elapsed(session, now)
         # With no start time, alert: a spare alert is better than a missed one.
-        if _will_resume(payload) or (elapsed is not None and elapsed < min_seconds):
+        if elapsed is not None and elapsed < min_seconds:
             return None
         worked = f"Worked for {format_duration(elapsed)}" if elapsed is not None else "Done"
         return Alert(DONE, project, worked, first_line(payload.get("last_assistant_message")))
