@@ -1,14 +1,19 @@
 ---
 name: setup
-description: Set up or change alerts - Slack, Teams, Telegram, phone, desktop, and sound
+description: Set up or change alerts by Slack, Teams, Telegram, phone, desktop, or sound. Use when adding a channel, turning one on or off, or changing when alerts are sent.
 argument-hint: "[slack | teams | telegram | phone | desktop | sound]"
 disable-model-invocation: true
 allowed-tools: AskUserQuestion, Bash(claude plugin configure:*), Bash(claude plugin list:*)
+metadata: {author: Prem Prakash Sharma, tags: [notifications, alerts, slack, teams, telegram]}
 ---
 
 # Set Up Alerts
 
+## Purpose
+
 Help the user set up their alerts. They asked for: "$ARGUMENTS" (empty means ask).
+
+## Requirements
 
 The plugin's hook has added a "notify current settings" list to your context. If it is
 missing, the hook did not run: Python 3.8 or newer is probably missing from PATH, or
@@ -36,7 +41,19 @@ new one, since it is now in the conversation.
 3. Tell them to open the form, fill in only those fields, and leave the rest alone.
 4. Save everything that is not a secret yourself, as described below.
 5. End with the exact next commands: `/reload-plugins`, then `/notify:test`. If a new
-   setting does not take effect, they should restart Claude Code.
+   setting does not take effect, they should restart Claude Code. If the test fails,
+   `/notify:test` explains the error and which channel to set up again.
+
+For example:
+
+| The user types | You do |
+| --- | --- |
+| `/notify:setup slack` | Give the Slack steps, and have them enter the webhook URL in the form |
+| `/notify:setup telegram`, with the bot on but no chat ID | Ask which listed chat is theirs, and save its ID |
+| `/notify:setup no sound, only tasks over a minute` | Save `{"sound": "false", "min_seconds": "60"}` |
+| `/notify:setup phone` | Give the phone steps. Leave `ntfy_token` empty, unless their topic is protected |
+| `/notify:setup turn off Slack` | Have them clear the webhook field in the form |
+| `/notify:setup` | Show what is on, and ask which channels to set up |
 
 ## Guides
 
@@ -85,8 +102,18 @@ claude plugin configure notify@PremPrakashCodes --values-stdin <<'JSON'
 JSON
 ```
 
-If it reports that no such plugin is installed, find the right `notify@...` id with
-`claude plugin list`.
+Several settings go into one object, such as `{"desktop": "true", "sound": "false"}`.
 
-To turn a channel off, the user clears its field in the form. If the form does not allow
-clearing a saved secret, suggest deleting the webhook or bot at its source.
+To turn a channel off, the user clears its field in the form.
+
+## Limitations
+
+You can't see, enter, or check a secret. Only `/notify:test` shows whether a channel works.
+
+## Troubleshooting
+
+- **No such plugin is installed:** find the right `notify@...` id with `claude plugin list`.
+- **The command fails in another way:** show what it printed, and don't say that the setting was
+  saved.
+- **The form does not allow clearing a saved secret:** suggest deleting the webhook or bot at its
+  source.

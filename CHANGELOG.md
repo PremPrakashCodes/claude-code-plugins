@@ -7,6 +7,12 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `duet` 0.1.2, `kickoff` 0.1.1, `notify` 0.2.3, `recall` 0.1.2, `standup` 0.2.2, and `status-line` 0.4.2:
+  the skills have clearer descriptions, examples, requirements, limitations, and troubleshooting.
+- `/notify:test` explains phone, network, and service errors too.
+
 ## 2027-01-02
 
 ### Changed
