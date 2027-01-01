@@ -7,6 +7,11 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `kickoff` 0.1.0: `/kickoff:new` sets up a new project in fixed steps, from requirements, stack, and
+  a plan you agree to, to structure, dependencies, configuration, and a final check.
+
 ## 2027-01-01
 
 Everything released since 0.1.0, up to this date.

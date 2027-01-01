@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sets-up-new-project
+expected_outcome: |
+  Claude starts the kickoff skill, because the user wants a new project.

@@ -10,6 +10,7 @@ plugin marketplace. Every plugin lives in its own directory under `plugins/`.
 | [standup](plugins/standup)         | Writes your standup or weekly summary from your commits and Claude Code sessions.                                        |
 | [recall](plugins/recall)           | Finds answers from your past Claude Code sessions, with the command to resume them.                                      |
 | [duet](plugins/duet)               | Claude and OpenAI Codex work as a team, and each does what the other can't.                                              |
+| [kickoff](plugins/kickoff)         | Sets up new projects step by step, from requirements and stack to a checked, running start.                              |
 
 ## Install
 
@@ -27,10 +28,11 @@ Then install the plugins you want, and reload:
 /plugin install standup
 /plugin install recall
 /plugin install duet
+/plugin install kickoff
 /reload-plugins
 ```
 
-Finish with the setup commands. `standup`, `recall`, and `duet` need none:
+Finish with the setup commands. `standup`, `recall`, `duet`, and `kickoff` need none:
 
 ```text
 /status-line:setup
@@ -113,6 +115,18 @@ when you ask:
 
 [Read more](plugins/duet/README.md).
 
+## kickoff
+
+New projects, set up the same careful way every time. Claude works out what you need, suggests a
+stack, and shows a plan. Once you agree, it builds the project, runs it, and checks it:
+
+```text
+/kickoff:new an API for booking climbing routes, in Python
+/kickoff:new a recipe app with login
+```
+
+[Read more](plugins/kickoff/README.md).
+
 ## Update
 
 In your terminal:
@@ -124,6 +138,7 @@ claude plugin update notify@PremPrakashCodes
 claude plugin update standup@PremPrakashCodes
 claude plugin update recall@PremPrakashCodes
 claude plugin update duet@PremPrakashCodes
+claude plugin update kickoff@PremPrakashCodes
 ```
 
 Then run `/reload-plugins` in any open session. After updating `status-line`, also run
@@ -141,6 +156,11 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |   |   |-- .claude-plugin/      # Plugin manifest
 |   |   |-- skills/              # /duet:team
 |   |   |-- src/duet/            # Runtime package
+|   |   `-- tests/               # Unit tests
+|   |-- kickoff/
+|   |   |-- .claude-plugin/      # Plugin manifest
+|   |   |-- skills/              # /kickoff:new
+|   |   |-- src/scaffold/        # Runtime package
 |   |   `-- tests/               # Unit tests
 |   |-- notify/
 |   |   |-- .claude-plugin/      # Plugin manifest, settings, and icon
@@ -220,6 +240,7 @@ Claude Code installs plugins from the default branch, so pushing to `main` relea
 - [standup](plugins/standup/README.md) - periods, what it reads, and privacy.
 - [recall](plugins/recall/README.md) - searching, what it covers, and privacy.
 - [duet](plugins/duet/README.md) - how the two work together, what Codex may do, and privacy.
+- [kickoff](plugins/kickoff/README.md) - the steps, your own standards, and privacy.
 - [Architecture](docs/ARCHITECTURE.md) - project boundaries, runtime flow, and
   extension points.
 - [Contributing](CONTRIBUTING.md) - local workflow, coding standards, and PR

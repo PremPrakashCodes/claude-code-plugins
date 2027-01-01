@@ -108,6 +108,21 @@ writes a message for Codex and pipes it to `src/codex.py`:
 When to bring in Codex, how the two work together, and how to check the result are up to the
 instructions in `SKILL.md`; the script makes no such decisions.
 
+## kickoff Runtime
+
+The `kickoff` plugin is one skill, `new`, which Claude can also start by itself. The workflow is in
+`SKILL.md`, and the default stacks and layouts are in `references/stacks.md`. Claude runs
+`src/kickoff.py` for three things, and it never changes the project:
+
+1. `scaffold.look` describes the folder and the installed tools before Claude makes a plan.
+2. `scaffold.fresh` copies what git would commit to a temporary folder, where Claude runs the
+   project's own checks. This finds files that are needed but ignored.
+3. `scaffold.check` looks for common mistakes in the finished project. It takes the file list from
+   git too, so that it judges what would be committed. It exits with 1 if something must be fixed.
+
+There are no project templates here. Official generators create the files, because templates would
+soon be out of date.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.

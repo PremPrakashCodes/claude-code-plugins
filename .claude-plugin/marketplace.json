@@ -25,6 +25,10 @@
     {
       "name": "duet",
       "source": "./plugins/duet"
+    },
+    {
+      "name": "kickoff",
+      "source": "./plugins/kickoff"
     }
   ]
 }
