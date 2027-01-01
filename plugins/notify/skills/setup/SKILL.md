@@ -6,6 +6,8 @@ disable-model-invocation: true
 allowed-tools: AskUserQuestion, Bash(claude plugin configure:*), Bash(claude plugin list:*)
 ---
 
+# Set Up Alerts
+
 Help the user set up their alerts. They asked for: "$ARGUMENTS" (empty means ask).
 
 The plugin's hook has added a "notify current settings" list to your context. If it is

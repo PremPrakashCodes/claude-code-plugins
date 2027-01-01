@@ -4,6 +4,8 @@ description: Send a test alert to every channel that is turned on
 disable-model-invocation: true
 ---
 
+# Test the Alerts
+
 The plugin's hook has just sent a test alert and added a "notify test results" list to
 your context. Report that list to the user, one line per channel. Don't run any
 commands.

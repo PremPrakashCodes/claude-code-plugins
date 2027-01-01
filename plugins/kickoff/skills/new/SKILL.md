@@ -5,6 +5,8 @@ argument-hint: "[what you want to build] [stack or other wishes]"
 allowed-tools: AskUserQuestion, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/src/kickoff.py":*), Bash(python "${CLAUDE_PLUGIN_ROOT}/src/kickoff.py":*)
 ---
 
+# Set Up a New Project
+
 Set up a new project for the user. They asked for: "$ARGUMENTS" (empty means use what they just
 said, or ask what they want to build).
 

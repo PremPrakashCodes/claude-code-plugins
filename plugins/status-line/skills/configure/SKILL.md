@@ -5,6 +5,8 @@ argument-hint: "[what to change]"
 allowed-tools: AskUserQuestion, Bash(bash "${CLAUDE_PLUGIN_ROOT}/scripts/hud.sh":*)
 ---
 
+# Configure the Status Line
+
 Change the user's status-line HUD. They asked for: "$ARGUMENTS" (empty means use what they just
 said, or ask).
 

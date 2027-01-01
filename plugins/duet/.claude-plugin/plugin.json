@@ -1,7 +1,7 @@
 {
   "name": "duet",
   "description": "Claude and OpenAI Codex work as a team: each does what the other can't, such as images, and they help and review each other.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Prem Prakash Sharma",
     "url": "https://github.com/PremPrakashCodes"
