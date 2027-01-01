@@ -104,7 +104,12 @@ question, so their answer must come first:
 | `docker builder prune -f` | Unused build cache | Safe; the next build is slower |
 | `docker image prune -f` | Old image layers without a name | Safe |
 | `docker image prune -a -f` | Every image that no container uses | Pulled again when needed, but images they built themselves must be rebuilt |
-| `docker container prune -f` | All stopped containers | Files saved only inside a container are lost. Show `docker ps -a` first. To remove only some, use `docker rm` with their names |
+| `docker container prune -f` | All stopped containers | Files saved only inside a container are lost. To remove only some, use `docker rm` with their names |
+
+Before you offer the last two, run `docker ps -a --size`. Stopped containers are often a paused project, not
+leftovers, and removing them usually frees little. Name the projects, and say that they start again with
+`docker compose up`, if they use Compose. Once its container is gone, an image counts as unused too, so
+never remove containers just to free their images.
 
 Never run `docker system prune` or `docker volume prune`, or delete a volume. Volumes hold data such as
 databases, which can't be made again. If the user wants that, explain it and leave it to them.

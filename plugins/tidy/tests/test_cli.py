@@ -131,6 +131,7 @@ class TestCli(HomeTestCase):
         self.assertEqual(os.listdir(str(trash)), [])
         self.assertIn("Empty", self.run_cli("scan", "--only", "trash")[1])
         self.assertTrue(letter.exists())
+        self.write(files.relative_to(self.home) / "c.txt")
         with mock.patch("os.listdir", side_effect=PermissionError):
             self.assertIn("No permission", self.run_cli("scan", "--only", "trash")[1])
         with mock.patch("os.scandir", side_effect=PermissionError):
