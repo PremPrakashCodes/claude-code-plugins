@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: brings-in-codex-for-photo
+expected_outcome: |
+  Claude starts the duet skill, because it cannot make photos itself.

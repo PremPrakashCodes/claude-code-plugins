@@ -1,4 +1,5 @@
 ---
+name: test
 description: Send a test alert to every channel that is turned on
 disable-model-invocation: true
 ---

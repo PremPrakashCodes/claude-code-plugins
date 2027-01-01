@@ -13,6 +13,9 @@ dist/
 .ruff_cache/
 htmlcov/
 
+# Results of claude plugin eval
+plugins/*/evals/results/
+
 # Virtual environments
 .venv/
 venv/

@@ -89,7 +89,7 @@ claude --plugin-dir .   # try it in a session
 
 | Module                | Responsibility                                     |
 | --------------------- | -------------------------------------------------- |
-| `commands/standup.md` | Tells Claude what to collect and how to write it   |
+| `skills/standup/SKILL.md` | Tells Claude what to collect and how to write it   |
 | `digest/period.py`    | Turns `week` or `3d` into a start and end time     |
 | `digest/sessions.py`  | Reads Claude Code's session transcripts            |
 | `digest/gitlog.py`    | Reads commits and uncommitted changes              |

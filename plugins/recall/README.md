@@ -78,7 +78,7 @@ claude --plugin-dir .   # try it in a session
 
 | Module                   | Responsibility                                          |
 | ------------------------ | ------------------------------------------------------- |
-| `commands/find.md`       | Tells Claude how to search and how to answer            |
+| `skills/find/SKILL.md`   | Tells Claude how to search and how to answer            |
 | `history/transcripts.py` | Splits session transcripts into questions and answers   |
 | `history/search.py`      | Ranks them by the search terms, and cuts excerpts       |
 | `history/cli.py`         | Chooses the projects to search and prints the results   |

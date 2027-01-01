@@ -1,4 +1,5 @@
 ---
+name: standup
 description: Write your standup or weekly summary from your commits and Claude sessions
 argument-hint: "[today | yesterday | week | 3d | 2026-01-31] [here] [any wish, such as: for Slack]"
 disable-model-invocation: true

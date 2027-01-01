@@ -1,4 +1,5 @@
 ---
+name: setup
 description: Set up or change alerts - Slack, Teams, Telegram, phone, desktop, and sound
 argument-hint: "[slack | teams | telegram | phone | desktop | sound]"
 disable-model-invocation: true

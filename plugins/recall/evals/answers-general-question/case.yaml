@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: answers-general-question
+expected_outcome: |
+  Claude answers from general knowledge, without searching past sessions.

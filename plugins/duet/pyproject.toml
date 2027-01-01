@@ -1,7 +1,7 @@
 [project]
 name = "claude-duet"
 version = "0.1.0"
-description = "Hand tasks from Claude Code to OpenAI Codex"
+description = "Claude Code and OpenAI Codex working as a team"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }

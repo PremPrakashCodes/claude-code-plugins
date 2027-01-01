@@ -145,6 +145,7 @@ claude --plugin-dir .   # try it in a session
 
 | Module                 | Responsibility                                             |
 | ---------------------- | ---------------------------------------------------------- |
+| `skills/`              | What Claude does for `/notify:setup` and `/notify:test`    |
 | `hooks/hooks.json`     | Which Claude Code events run the plugin                    |
 | `notifier/events.py`   | Decides whether an event deserves an alert                 |
 | `notifier/channels.py` | Delivery to each channel                                   |

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: searches-past-decision
+expected_outcome: |
+  Claude starts the recall skill, because the answer is in an earlier session.

@@ -1,0 +1,6 @@
+# For the repository-wide tests. Each plugin has its own settings in pyproject.toml.
+line-length = 100
+target-version = "py38"
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
