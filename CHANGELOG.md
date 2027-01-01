@@ -7,16 +7,27 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## 2027-01-02
+
 ### Added
 
 - Icons for `duet`, `kickoff`, `recall`, `standup`, `status-line`, and `tidy`.
 - Test prompts for `/status-line:configure`, and a CI job that sets up `status-line` on Windows.
+- `tidy` 0.1.0: `/tidy:storage` finds developer and app caches, unused Docker data, the Trash, and build
+  files of old projects, such as `node_modules`, and deletes what you pick. It can keep folders
+  for good, and shows a history of what it deleted.
 
 ### Changed
 
 - `duet` 0.1.3: asking Codex follows your permission settings, like `work`, because it sends files to
   OpenAI. Allow it in the prompt if you don't want to be asked again.
 - The plugin READMEs install in one step, with `--marketplace`.
+- `duet` 0.1.2, `kickoff` 0.1.1, `notify` 0.2.3, `recall` 0.1.2, `standup` 0.2.2, and `status-line` 0.4.2:
+  the skills have clearer descriptions, examples, requirements, limitations, and troubleshooting.
+- `/notify:test` explains phone, network, and service errors too.
+- `duet` 0.1.1: the argument hint of `/duet:team` is shorter, so that skill checkers no longer
+  mistake it for an XML tag.
+- Every skill starts with a title heading.
 
 ### Fixed
 
@@ -33,26 +44,6 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
   suppress the alert at the end. On macOS, the first alert's help is shown even if an earlier try failed.
 - `kickoff` 0.1.2: the final check lists `.env.development` and `.env.test` under "Look at", not as
   secrets to fix.
-
-## 2027-01-02
-
-### Added
-
-- `tidy` 0.1.0: `/tidy:storage` finds developer and app caches, unused Docker data, the Trash, and build
-  files of old projects, such as `node_modules`, and deletes what you pick. It can keep folders
-  for good, and shows a history of what it deleted.
-
-### Changed
-
-- `duet` 0.1.2, `kickoff` 0.1.1, `notify` 0.2.3, `recall` 0.1.2, `standup` 0.2.2, and `status-line` 0.4.2:
-  the skills have clearer descriptions, examples, requirements, limitations, and troubleshooting.
-- `/notify:test` explains phone, network, and service errors too.
-- `duet` 0.1.1: the argument hint of `/duet:team` is shorter, so that skill checkers no longer
-  mistake it for an XML tag.
-- Every skill starts with a title heading.
-
-### Fixed
-
 - `status-line` 0.4.3: the examples of `/status-line:configure` keep the user's other segments, and
   hide git without changing the list.
 
