@@ -42,6 +42,26 @@ class TestMacos(unittest.TestCase):
         channels._run(["codesign", "--verify", "--strict", str(app)])
         self.assertEqual(len(list(app.parent.iterdir())), 1)  # no build leftovers
 
+    def test_failed_first_try_is_explained_later(self):
+        def build(app, run):
+            run(["osacompile"])
+            app.mkdir(parents=True)
+
+        for broken in ("osacompile", "open"):
+
+            def fail(args, broken=broken):
+                if args[0] == broken:
+                    raise channels.DeliveryError("failed")
+
+            with mock.patch.object(macos, "_build", build):
+                with self.assertRaises(channels.DeliveryError):
+                    macos.send("Title", "Body", fail)
+        with mock.patch.object(macos, "_build", build):
+            macos.send("Title", "Body", self.calls.append)
+            self.assertIn("NOTIFY_SETUP=1", self.calls[-1])
+            macos.send("Title", "Body", self.calls.append)
+            self.assertNotIn("NOTIFY_SETUP=1", self.calls[-1])
+
     @unittest.skipUnless(sys.platform == "darwin", "builds a macOS app")
     def test_update_replaces_the_old_build_quietly(self):
         old = Path(os.environ["CLAUDE_PLUGIN_DATA"]) / "macos" / "old"

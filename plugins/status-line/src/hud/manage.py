@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from . import bars, cli, render
+from . import bars, cli, colors, render
 from . import config as config_mod
 
 _CHOICES = {
@@ -52,8 +52,8 @@ def _command_path() -> Path:
 def _read(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
-    text = path.read_text(encoding="utf-8-sig")
     try:
+        text = path.read_text(encoding="utf-8-sig")
         data = json.loads(text) if text.strip() else {}
     except ValueError as exc:
         raise SystemExit(f"{path} is not valid JSON, so it was left alone: {exc}") from exc
@@ -101,8 +101,11 @@ def _value(key: str, text: str) -> Any:
         value = json.loads(text)
     except ValueError:
         value = text
-    if key.rpartition(".")[0] in _OPEN:
-        return value if key.startswith("colors.") else text
+    group, _, name = key.rpartition(".")
+    if group == "colors":
+        _check_color(name, value)
+    if group in _OPEN:
+        return value if group == "colors" else text
     default = _default(key)
     if isinstance(default, dict):
         raise SystemExit(f"{key} is a group; set one of its options, such as {key}.NAME=VALUE")
@@ -123,6 +126,17 @@ def _value(key: str, text: str) -> Any:
     if unknown:
         raise SystemExit(f"{key} can't contain {', '.join(unknown)}; use: {', '.join(_ITEMS[key])}")
     return value
+
+
+def _check_color(role: str, value: Any) -> None:
+    roles = config_mod.THEMES["default"]
+    if role not in roles:
+        raise SystemExit(f"unknown color role: {role}; use: {', '.join(roles)}")
+    if not colors.is_valid(value):
+        raise SystemExit(
+            f"colors.{role} can't be {value!r}; use a number from 0 to 255, #rrggbb, or names "
+            f"joined with +: {', '.join([*colors._NAMED, *colors._STYLES])}"
+        )
 
 
 def _assign(config: dict[str, Any], pairs: list[str]) -> dict[str, Any]:
@@ -198,13 +212,19 @@ def wire(replace: bool) -> None:
 
 def _check(command: str) -> None:
     """Stop before settings.json changes if the command prints nothing."""
-    if os.name == "nt":  # Claude Code uses Git Bash or PowerShell there, not cmd.exe
-        return
     payload = json.dumps(cli._demo_payload())
     try:
         done = subprocess.run(
-            command, shell=True, input=payload.encode(), stdout=subprocess.PIPE, timeout=30
+            command,
+            # Claude Code uses Git Bash or PowerShell on Windows, never cmd.exe. What the
+            # installer writes there is a plain program with arguments, which needs no shell.
+            shell=os.name != "nt",
+            input=payload.encode(),
+            stdout=subprocess.PIPE,
+            timeout=30,
         )
+    except OSError as exc:
+        raise SystemExit(f"This command did not run, so nothing changed: {command}\n{exc}") from exc
     except subprocess.TimeoutExpired:
         raise SystemExit(f"This command did not finish, so nothing changed: {command}") from None
     if done.returncode or not done.stdout.strip():
@@ -221,6 +241,8 @@ def preset(name: str, if_missing: bool) -> None:
     for values in config_mod.PRESETS.values():
         for leaf in _leaves(values):
             _drop(config, leaf)
+    # "minimal" used to turn git off this way, which would hide it in the other presets too.
+    _drop(config, ("git", "show"))
     _write(path, config_mod._deep_merge(config, config_mod.PRESETS[name]))
 
 

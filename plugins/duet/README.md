@@ -15,12 +15,15 @@ The page is ready in index.html. Codex made the photo, and I built the page and 
 
 ## Install
 
-From within Claude Code, with this marketplace added:
+From within Claude Code:
 
 ```text
-/plugin install duet
+/plugin install duet --marketplace PremPrakashCodes/claude-code-plugins
 /reload-plugins
 ```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add PremPrakashCodes/claude-code-plugins` first,
+and install without `--marketplace`.
 
 Requires Python 3.8+ and the [Codex CLI](https://developers.openai.com/codex/cli) on your PATH.
 Log in to Codex once with `codex login`.
@@ -64,8 +67,8 @@ so it is slower and uses more of your Codex allowance.
 | `work` | Implementation                       | Also edit files in the current folder   |
 
 Claude Code asks before Claude uses the skill by itself, and you can allow it for good in that
-prompt. Claude picks the mode. While it uses the skill, `ask` runs without a permission prompt; `work`
-follows your normal permission settings. `work` needs a git repository, and Claude gets a list of
+prompt. Claude picks the mode. Both follow your normal permission settings, so
+Claude Code asks before anything is sent to Codex, unless you have allowed it. `work` needs a git repository, and Claude gets a list of
 the files that changed, apart from git-ignored ones, so that it can review them. Generated
 images are copied into your project as new files, never over existing ones.
 

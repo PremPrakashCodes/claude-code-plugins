@@ -53,14 +53,13 @@ def collect(cwd: str, *, ahead_behind: bool = True, file_stats: bool = False) ->
     if not cwd:
         return status
 
-    branch = _run(["rev-parse", "--abbrev-ref", "HEAD"], cwd)
+    # Unlike rev-parse, symbolic-ref also knows the branch before the first commit.
+    branch = _run(["symbolic-ref", "--short", "-q", "HEAD"], cwd)
+    if branch is None:  # detached -> short sha
+        branch = _run(["rev-parse", "--short", "HEAD"], cwd)
     if branch is None:
         return status
-    branch = branch.strip()
-    if branch == "HEAD":  # detached -> short sha
-        sha = _run(["rev-parse", "--short", "HEAD"], cwd)
-        branch = sha.strip() if sha else "HEAD"
-    status.branch = branch
+    status.branch = branch.strip()
 
     porcelain = _run(["status", "--porcelain"], cwd)
     if porcelain:

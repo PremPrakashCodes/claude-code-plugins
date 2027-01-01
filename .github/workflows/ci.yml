@@ -62,13 +62,47 @@ jobs:
           ruff check tests
           ruff format --check tests
 
+  windows:
+    name: status-line setup / Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      HUD: plugins/status-line/scripts/hud.sh
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # hud.sh starts Windows PowerShell 5.1, which treats the output of programs differently.
+      - name: Set up with pip
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/with-pip"
+          bash "$HUD" install
+          grep status-line.exe "$CLAUDE_CONFIG_DIR/plugins/status-line/command.txt"
+          bash "$HUD" wire
+
+      - name: Set up with uv, twice
+        run: |
+          python -m pip install uv
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/with-uv"
+          bash "$HUD" install
+          bash "$HUD" install
+          grep status-line.exe "$CLAUDE_CONFIG_DIR/plugins/status-line/command.txt"
+          bash "$HUD" wire
+
   # The one check branch protection requires, so the matrix can change freely.
   all-checks-passed:
     name: All checks passed
     if: always()
-    needs: [plugins, repository]
+    needs: [plugins, repository, windows]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail unless every job succeeded
-        if: needs.plugins.result != 'success' || needs.repository.result != 'success'
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: exit 1

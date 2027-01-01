@@ -11,12 +11,17 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Icons for `duet`, `kickoff`, `recall`, `standup`, `status-line`, and `tidy`.
+- Test prompts for `/status-line:configure`, and a CI job that sets up `status-line` on Windows.
 - `tidy` 0.1.0: `/tidy:storage` finds developer and app caches, unused Docker data, the Trash, and build
   files of old projects, such as `node_modules`, and deletes what you pick. It can keep folders
   for good, and shows a history of what it deleted.
 
 ### Changed
 
+- `duet` 0.1.3: asking Codex follows your permission settings, like `work`, because it sends files to
+  OpenAI. Allow it in the prompt if you don't want to be asked again.
+- The plugin READMEs install in one step, with `--marketplace`.
 - `duet` 0.1.2, `kickoff` 0.1.1, `notify` 0.2.3, `recall` 0.1.2, `standup` 0.2.2, and `status-line` 0.4.2:
   the skills have clearer descriptions, examples, requirements, limitations, and troubleshooting.
 - `/notify:test` explains phone, network, and service errors too.
@@ -26,6 +31,19 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `status-line` 0.4.4:
+  - A failed update keeps the installed HUD, and setup falls back to Python when `uv` fails.
+  - On Windows, the HUD is no longer blank when the terminal width is unknown.
+  - On Windows, setup notices when the installation failed, and checks the command before saving it.
+  - Without an installation, the HUD runs the newest version in the plugin cache, also after 0.9.
+  - A config file with a byte order mark works, and one that isn't UTF-8 no longer blanks the HUD.
+  - `/status-line:configure` refuses unknown colors and color roles.
+  - The `minimal` preset no longer keeps git hidden after you add it to `segments`.
+  - The branch shows before the first commit.
+- `notify` 0.2.4: prompts and agent reports during a task no longer restart its clock, which could
+  suppress the alert at the end. On macOS, the first alert's help is shown even if an earlier try failed.
+- `kickoff` 0.1.2: the final check lists `.env.development` and `.env.test` under "Look at", not as
+  secrets to fix.
 - `status-line` 0.4.3: the examples of `/status-line:configure` keep the user's other segments, and
   hide git without changing the list.
 

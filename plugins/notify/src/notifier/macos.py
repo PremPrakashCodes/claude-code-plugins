@@ -86,7 +86,12 @@ def send(title: str, body: str, run: Callable[[list[str]], None]) -> None:
     if not data_dir:
         raise OSError("no data directory")
     app = Path(data_dir) / "macos" / _BUILD / _NAME
-    first = not app.parent.parent.exists()
+    # Until the app has opened once, so that a failed first try doesn't lose the explanation.
+    pending = app.parent.parent / "setup-pending"
+    first = pending.exists() or not pending.parent.exists()
+    if first:
+        pending.parent.mkdir(parents=True, exist_ok=True)
+        pending.touch()
     if not app.exists():
         _build(app, run)
         for old in app.parent.parent.iterdir():  # builds of earlier versions
@@ -97,3 +102,5 @@ def send(title: str, body: str, run: Callable[[list[str]], None]) -> None:
         text += ["--env", "NOTIFY_SETUP=1"]
     # -n: a new instance for each notification; -g: don't take the focus.
     run(["open", "-n", "-g", *text, str(app)])
+    if first and pending.exists():
+        pending.unlink()

@@ -71,10 +71,10 @@ class TestWire(ManageCase):
             self.assertIn("not installed", self.fails("wire"))
             self.assertEqual(self.status_line(), {"command": "old status-line"})
 
-    @unittest.skipIf(os.name == "nt", "not checked on Windows")
-    def test_refuses_a_command_that_prints_nothing(self):
-        self.installed(f'"{sys.executable}" -c "pass"')
-        self.assertIn("nothing changed", self.fails("wire"))
+    def test_refuses_a_command_that_does_not_work(self):
+        for command in (f'"{sys.executable}" -c "pass"', f'"{self.home}/gone/status-line"'):
+            self.installed(command)
+            self.assertIn("nothing changed", self.fails("wire"))
         self.assertFalse(self.settings.exists())
 
     def test_replaces_another_status_line_only_when_told(self):
@@ -137,6 +137,11 @@ class TestOptions(ManageCase):
             "context.barWidth=wide",
             "context=percent",
             "theme",
+            "colors.projct=red",
+            "colors.project=orangee",
+            "colors.project=red+nope",
+            "colors.project=256",
+            "colors.project=",
         ):
             with self.subTest(option):
                 self.assertTrue(self.fails("set", option))
@@ -153,6 +158,19 @@ class TestOptions(ManageCase):
         for args in (("set", "theme=nord"), ("preset", "full"), ("preview",)):
             self.assertIn("not valid JSON", self.fails(*args))
         self.assertEqual(self.config.read_text(encoding="utf-8"), "{ nope")
+
+    def test_config_that_is_not_utf8_is_left_alone(self):
+        self.config.write_bytes(b'{"cost": {"label": "\xa3"}}')
+        self.assertIn("left alone", self.fails("set", "theme=nord"))
+
+    def test_git_can_be_added_to_the_minimal_preset(self):
+        self.run_step("preset", "minimal")
+        self.assertNotIn("git", self.saved())
+
+    def test_presets_show_git_that_an_older_minimal_preset_hid(self):
+        self.config.write_text('{"git": {"show": false}}', encoding="utf-8")
+        self.run_step("preset", "essential")
+        self.assertNotIn("git", self.saved())
 
     def test_switching_presets_resets_only_their_options(self):
         self.run_step("set", "theme=nord", "git.showDirty=false")

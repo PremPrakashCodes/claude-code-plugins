@@ -40,6 +40,31 @@ class TestToAlert(unittest.TestCase):
         self.assertIsNone(self.alert("Stop", background_tasks=[{"type": "workflow"}]))
         self.assertIsNotNone(self.alert("Stop", background_tasks=[{"type": "shell"}, None]))
 
+    def test_prompts_during_a_turn_do_not_restart_the_clock(self):
+        self.alert("UserPromptSubmit")
+        self.alert("UserPromptSubmit", NOW + 590)
+        self.assertEqual(self.alert("Stop", NOW + 600).body(False), "Worked for 10m 0s")
+
+    def test_report_of_a_background_agent_does_not_restart_the_clock(self):
+        self.alert("UserPromptSubmit")
+        self.assertIsNone(self.alert("Stop", NOW + 5, background_tasks=[{"type": "subagent"}]))
+        self.alert("UserPromptSubmit", NOW + 300)
+        self.assertEqual(self.alert("Stop", NOW + 310).body(False), "Worked for 5m 10s")
+
+    def test_next_turn_starts_a_new_clock(self):
+        for event in ("Stop", "StopFailure", "Interrupt"):
+            with self.subTest(event):
+                self.alert("UserPromptSubmit")
+                self.alert(event, NOW + 60)
+                self.alert("UserPromptSubmit", NOW + 600)
+                self.assertIsNone(self.alert("Stop", NOW + 610))
+
+    def test_claude_goes_on_after_a_stop_hook(self):
+        self.alert("UserPromptSubmit")
+        self.assertIsNone(self.alert("Stop", NOW + 5))
+        self.assertIsNone(self.alert("Stop", NOW + 9))
+        self.assertIsNotNone(self.alert("Stop", NOW + 60))
+
     def test_permission(self):
         alert = self.alert("Notification", message="Claude needs your permission to use Bash")
         self.assertEqual(alert.title, "Claude needs you · shop")

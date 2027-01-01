@@ -492,7 +492,7 @@ def _columns() -> int:
     try:
         fd = os.open("/dev/tty", os.O_RDONLY | os.O_NONBLOCK)
         return os.get_terminal_size(fd).columns
-    except (OSError, ValueError):
+    except (AttributeError, OSError, ValueError):  # Windows has no O_NONBLOCK
         return 0
     finally:
         if fd is not None:

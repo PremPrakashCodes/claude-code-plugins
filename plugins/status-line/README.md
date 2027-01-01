@@ -16,13 +16,16 @@ line (or expanded to several).
 
 ## Install
 
-From within Claude Code, with this marketplace added:
+From within Claude Code:
 
 ```text
-/plugin install status-line
+/plugin install status-line --marketplace PremPrakashCodes/claude-code-plugins
 /reload-plugins
 /status-line:setup
 ```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add PremPrakashCodes/claude-code-plugins` first,
+and install without `--marketplace`.
 
 `setup` picks the best available Python runtime (uv → `python -m venv` + pip →
 system Python), wires the `statusLine` command into your `settings.json` (backing

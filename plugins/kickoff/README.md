@@ -12,12 +12,15 @@ You agree, and it builds the project, runs every check, and tells you how to sta
 
 ## Install
 
-From within Claude Code, with this marketplace added:
+From within Claude Code:
 
 ```text
-/plugin install kickoff
+/plugin install kickoff --marketplace PremPrakashCodes/claude-code-plugins
 /reload-plugins
 ```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add PremPrakashCodes/claude-code-plugins` first,
+and install without `--marketplace`.
 
 Requires Python 3.8+ on your PATH. Your project can use any language. `git` is optional; without it,
 Claude can't check what would be committed.

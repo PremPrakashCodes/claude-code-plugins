@@ -25,7 +25,6 @@ if (-not (Test-Path (Join-Path $PluginSrc "pyproject.toml"))) {
 }
 
 $CommandFile = Join-Path $StableDir "command.txt"
-if (Test-Path $CommandFile) { Remove-Item -Force $CommandFile }
 function Emit($cmd) {
   [System.IO.File]::WriteAllText($CommandFile, "$cmd`n")  # UTF-8 without a BOM
   Write-Output "STATUSLINE_CMD=$cmd"
@@ -39,36 +38,78 @@ function Format-CommandPath($p) {
   if ($p -match '[^A-Za-z0-9_./:~-]') { "`"$p`"" } else { $p }
 }
 
+# Run a program and tell whether it succeeded. PowerShell doesn't stop when a program fails, and
+# Windows PowerShell 5.1 takes its progress messages for errors unless the preference is Continue.
+function Invoke-Program($Program, [string[]]$Arguments) {
+  $ErrorActionPreference = "Continue"
+  $global:LASTEXITCODE = 1  # stays if the program can't start
+  try { & $Program @Arguments 2>&1 | ForEach-Object { Log "$_" } } catch { Log "$_"; return $false }
+  return $LASTEXITCODE -eq 0
+}
+
+# The status line may be using the old venv, so keep it until the new one works. It is moved
+# aside, not built elsewhere, because a venv only works in the folder it was made for.
+$OldVenv = "$VenvDir.old"
+$VenvPy  = Join-Path (Join-Path $VenvDir "Scripts") "python.exe"
+$Exe     = Join-Path (Join-Path $VenvDir "Scripts") "status-line.exe"
+function Restore-Venv {
+  if (Test-Path $OldVenv) {
+    if (Test-Path $VenvDir) { Remove-Item -Recurse -Force $VenvDir }
+    Move-Item $OldVenv $VenvDir
+  }
+}
+function Build-Venv([scriptblock]$Install) {
+  Restore-Venv  # left over when an earlier run was killed
+  if (Test-Path $VenvDir) { Move-Item $VenvDir $OldVenv }
+  $ok = $false
+  try {
+    $ok = (& $Install) -and (Invoke-Program $Exe @("--styles"))
+  } finally {  # also when interrupted
+    if ($ok) {
+      if (Test-Path $OldVenv) { Remove-Item -Recurse -Force $OldVenv }
+    } else {
+      if (Test-Path $VenvDir) { Remove-Item -Recurse -Force $VenvDir }
+      Restore-Venv
+    }
+  }
+  return $ok
+}
+
 # --- 1. uv -----------------------------------------------------------------
 if (Get-Command uv -ErrorAction SilentlyContinue) {
   Log "==> uv detected; installing into $VenvDir"
-  if (Test-Path $VenvDir) { Remove-Item -Recurse -Force $VenvDir }
-  uv venv $VenvDir 2>&1 | ForEach-Object { Log $_ }
-  $py = Join-Path (Join-Path $VenvDir "Scripts") "python.exe"
-  uv pip install --python $py $PluginSrc 2>&1 | ForEach-Object { Log $_ }
-  $exe = Join-Path (Join-Path $VenvDir "Scripts") "status-line.exe"
-  Log "==> done (uv)"; Emit (Format-CommandPath $exe); exit 0
+  $done = Build-Venv {
+    (Invoke-Program "uv" @("venv", $VenvDir)) -and
+      (Invoke-Program "uv" @("pip", "install", "--python", $VenvPy, $PluginSrc))
+  }
+  if ($done) { Log "==> done (uv)"; Emit (Format-CommandPath $Exe); exit 0 }
+  Log "warn: uv could not install it; trying Python"
 }
 
 # --- 2. python venv + pip --------------------------------------------------
 $PY = $null
 foreach ($c in @("python", "python3", "py")) {
-  if (Get-Command $c -ErrorAction SilentlyContinue) { $PY = $c; break }
+  # Windows has a "python" that only opens the Microsoft Store, so try it.
+  if ((Get-Command $c -ErrorAction SilentlyContinue) -and (Invoke-Program $c @("--version"))) {
+    $PY = $c; break
+  }
 }
-if (-not $PY) { Log "error: no uv or python found. Install Python 3.8+ or uv."; exit 1 }
+if (-not $PY) {
+  Log "error: not installed: uv is missing or failed, and no Python works. Install Python 3.8+ or uv."
+  Log "An earlier installation, if any, was kept."
+  exit 1
+}
 
 Log "==> python venv ($PY); installing into $VenvDir"
-if (Test-Path $VenvDir) { Remove-Item -Recurse -Force $VenvDir }
-& $PY -m venv $VenvDir 2>&1 | ForEach-Object { Log $_ }
-$venvPy = Join-Path (Join-Path $VenvDir "Scripts") "python.exe"
-try {
-  & $venvPy -m pip install --quiet --upgrade pip 2>&1 | ForEach-Object { Log $_ }
-  & $venvPy -m pip install --quiet $PluginSrc 2>&1 | ForEach-Object { Log $_ }
-  $exe = Join-Path (Join-Path $VenvDir "Scripts") "status-line.exe"
-  Log "==> done (venv + pip)"; Emit (Format-CommandPath $exe); exit 0
-} catch {
-  Log "warn: pip install failed; falling back to system python"
+$done = Build-Venv {
+  if (-not (Invoke-Program $PY @("-m", "venv", $VenvDir))) { return $false }
+  if (-not (Invoke-Program $VenvPy @("-m", "pip", "install", "--quiet", "--upgrade", "pip"))) {
+    Log "warn: pip upgrade skipped"
+  }
+  Invoke-Program $VenvPy @("-m", "pip", "install", "--quiet", $PluginSrc)
 }
+if ($done) { Log "==> done (venv + pip)"; Emit (Format-CommandPath $Exe); exit 0 }
+Log "warn: pip install failed; falling back to system python"
 
 # --- 3. system python (no install) ----------------------------------------
 $script = Join-Path (Join-Path $PluginSrc "src") "statusline.py"

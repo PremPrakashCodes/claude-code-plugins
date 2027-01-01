@@ -86,6 +86,8 @@ data, not the user's own numbers.
   and try again.
 - **The config is not valid JSON:** show the user the error and let them decide. Don't overwrite it.
 - **"No Python found", or the HUD was never installed:** point to `/status-line:setup`.
+- **`git` is in `segments` but doesn't show:** older versions of the `minimal` preset also set
+  `git.show=false`. Use `unset git.show`.
 - **Any other error**, such as a file that can't be written: show what it printed and stop. Don't edit
   the config or `settings.json` by hand to get around it.
 - **Saved, but the status line looks the same:** it changes at the next refresh, such as after the next

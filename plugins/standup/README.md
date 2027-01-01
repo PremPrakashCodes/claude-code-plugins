@@ -20,13 +20,16 @@ The lines are short and casual. If your team uses another format, ask for it:
 
 ## Install
 
-From within Claude Code, with this marketplace added:
+From within Claude Code:
 
 ```text
-/plugin install standup
+/plugin install standup --marketplace PremPrakashCodes/claude-code-plugins
 /reload-plugins
 /standup:standup
 ```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add PremPrakashCodes/claude-code-plugins` first,
+and install without `--marketplace`.
 
 Requires `git` and Python 3.8+ on your PATH.
 
