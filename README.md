@@ -144,26 +144,27 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |   |   `-- tests/               # Unit tests
 |   |-- notify/
 |   |   |-- .claude-plugin/      # Plugin manifest, settings, and icon
-|   |   |-- commands/            # /notify:setup and /notify:test
+|   |   |-- skills/              # /notify:setup and /notify:test
 |   |   |-- hooks/               # Events that trigger an alert
 |   |   |-- src/notifier/        # Runtime package
 |   |   `-- tests/               # Unit tests
 |   |-- recall/
 |   |   |-- .claude-plugin/      # Plugin manifest
-|   |   |-- commands/            # /recall:find
+|   |   |-- skills/              # /recall:find
 |   |   |-- src/history/         # Runtime package
 |   |   `-- tests/               # Unit tests
 |   |-- standup/
 |   |   |-- .claude-plugin/      # Plugin manifest
-|   |   |-- commands/            # /standup:standup
+|   |   |-- skills/              # /standup:standup
 |   |   |-- src/digest/          # Runtime package
 |   |   `-- tests/               # Unit tests
 |   `-- status-line/
 |       |-- .claude-plugin/      # Plugin manifest
-|       |-- commands/            # /status-line:setup and /status-line:configure
+|       |-- skills/              # /status-line:setup and /status-line:configure
 |       |-- scripts/             # Cross-platform setup helpers
 |       |-- src/hud/             # Runtime package
 |       `-- tests/               # Unit tests
+|-- tests/                       # Checks that all plugins follow the standards
 |-- CHANGELOG.md
 |-- CODE_OF_CONDUCT.md
 |-- CONTRIBUTING.md
@@ -172,7 +173,7 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 `-- README.md
 ```
 
-Each plugin keeps its runtime code, tests, docs, and commands inside its own directory.
+Each plugin keeps its runtime code, tests, docs, and skills inside its own directory.
 Register new plugins in
 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
 

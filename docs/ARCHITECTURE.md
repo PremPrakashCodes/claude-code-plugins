@@ -14,7 +14,7 @@ Marketplace root
 ```
 
 Keep cross-plugin concerns at the root. Keep plugin-specific behavior, tests,
-commands, setup scripts, and docs inside the plugin directory.
+skills, setup scripts, and docs inside the plugin directory.
 
 ## status-line Runtime
 
@@ -37,6 +37,16 @@ Runtime flow:
 7. Compact output is truncated by dropping trailing cells when terminal width is
    known.
 
+`/status-line:setup` and `/status-line:configure` run `scripts/hud.sh`, one step per call:
+
+1. `install` runs `install.sh` or `install.ps1`, which saves the command to run in `command.txt`.
+2. `wire` runs that command once, then writes it to `settings.json`. It never writes a command that
+   is missing or prints nothing.
+3. All other steps are in `hud.manage`. It refuses unknown options and values, because the HUD
+   itself ignores them silently.
+
+Steps share files, not shell variables, since Claude runs each command in a fresh shell.
+
 ## notify Runtime
 
 The `notify` plugin is a set of hooks with no install step. Every hook runs
@@ -55,7 +65,7 @@ alert never disturbs the session. Errors are logged without URLs or tokens.
 
 ## standup Runtime
 
-The `standup` plugin is one command. `/standup:standup` has Claude run `src/standup.py`,
+The `standup` plugin is one skill. `/standup:standup` has Claude run `src/standup.py`,
 which prints a report that Claude turns into the update:
 
 1. `digest.period.parse()` turns the requested period into a start and end time.
@@ -70,7 +80,7 @@ or named under "Notes" in the report.
 
 ## recall Runtime
 
-The `recall` plugin is one command, which Claude can also start by itself. `/recall:find`
+The `recall` plugin is one skill, which Claude can also start by itself. `/recall:find`
 has Claude choose search terms and run `src/recall.py`:
 
 1. `history.transcripts.load()` splits every session into exchanges: a prompt and Claude's
@@ -126,7 +136,7 @@ Add a new config option:
 1. Add a conservative default to `DEFAULTS`.
 2. Read it with `.get()` or rely on the deep-merged default when appropriate.
 3. Add tests for partial user config so backwards compatibility stays clear.
-4. Update README tables and command guidance if the option is user-facing.
+4. Update README tables and the `configure` skill if the option is user-facing.
 
 Add a new plugin:
 

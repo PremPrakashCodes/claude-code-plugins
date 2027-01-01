@@ -308,6 +308,9 @@ The runtime package is intentionally small:
 
 | Module           | Responsibility                                         |
 | ---------------- | ------------------------------------------------------ |
+| `skills/`        | What Claude does for setup and configuration           |
+| `scripts/hud.sh` | Runs one setup or configuration step                   |
+| `hud/manage.py`  | Those steps: checks options, writes the settings       |
 | `hud/cli.py`     | CLI entry point, demo payload, stdin handling          |
 | `hud/data.py`    | Tolerant parsing of Claude Code status-line JSON       |
 | `hud/config.py`  | Defaults, themes, presets, config loading              |
@@ -320,6 +323,15 @@ The runtime package is intentionally small:
 See the repository [architecture guide](../../docs/ARCHITECTURE.md) for broader
 maintainer guidance.
 
+## Privacy
+
+The HUD runs on your computer and sends nothing. It reads the data Claude Code gives its status
+line, the git status of the current folder, and, for the live activity segments only, the session
+transcript. What it shows can include file names and the start of commands, so check your screen
+before you share it.
+
+Setup changes only `statusLine` in `settings.json`, and makes a backup first.
+
 ## Troubleshooting
 
 - Run `python3 src/statusline.py --demo` to check whether the renderer works
@@ -327,7 +339,7 @@ maintainer guidance.
 - Run `python3 src/statusline.py --styles` to confirm the installed runtime is
   the expected version.
 - Run `/reload-plugins` after plugin updates so Claude Code sees the latest
-  commands, then re-run `/status-line:setup` to refresh the stable runtime under
+  skills, then re-run `/status-line:setup` to refresh the stable runtime under
   `$CLAUDE_CONFIG_DIR/plugins/status-line/.venv`.
 - If the status line never appears, accept the workspace trust dialog, and check
   that `disableAllHooks` (or a managed `allowManagedHooksOnly`) is not set.
@@ -336,4 +348,4 @@ maintainer guidance.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

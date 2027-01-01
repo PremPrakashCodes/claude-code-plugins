@@ -15,6 +15,7 @@
 #   PLUGIN_SOURCE_DIR defaults to the plugin root inferred from this script.
 #
 # Output (stdout): exactly one line ->  STATUSLINE_CMD=<command string>
+# The command is also saved to $CONFIG/plugins/status-line/command.txt for `hud.sh wire`.
 # Diagnostics go to stderr.
 
 set -euo pipefail
@@ -36,7 +37,12 @@ if [ ! -f "$PLUGIN_SRC/pyproject.toml" ]; then
   exit 1
 fi
 
-emit() { printf 'STATUSLINE_CMD=%s\n' "$1"; }
+COMMAND_FILE="$STABLE_DIR/command.txt"
+rm -f "$COMMAND_FILE"
+emit() {
+  printf '%s\n' "$1" >"$COMMAND_FILE"
+  printf 'STATUSLINE_CMD=%s\n' "$1"
+}
 
 # --- 1. uv -----------------------------------------------------------------
 if command -v uv >/dev/null 2>&1; then

@@ -1,6 +1,6 @@
 [project]
-name = "status-line"
-version = "0.4.0"
+name = "claude-status-line"
+version = "0.4.1"
 description = "Configurable status-line HUD for Claude Code"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -38,8 +38,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/PremPrakashCodes/claude"
-Issues = "https://github.com/PremPrakashCodes/claude/issues"
+Homepage = "https://github.com/PremPrakashCodes/claude-code-plugins"
+Issues = "https://github.com/PremPrakashCodes/claude-code-plugins/issues"
 
 [build-system]
 requires = ["hatchling"]

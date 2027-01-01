@@ -1,4 +1,5 @@
 ---
+name: find
 description: Find an answer from past Claude Code sessions. Use when the user asks what was said, decided, or fixed in an earlier session.
 argument-hint: "<what you remember> [all] [last 2 weeks]"
 allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/src/recall.py":*), Bash(python "${CLAUDE_PLUGIN_ROOT}/src/recall.py":*)

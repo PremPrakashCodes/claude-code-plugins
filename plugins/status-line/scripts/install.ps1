@@ -5,6 +5,7 @@
 #
 # Usage:  install.ps1 [-PluginSrc <path>]
 # Output (stdout): exactly one line ->  STATUSLINE_CMD=<command string>
+# The command is also saved to command.txt next to the venv for `hud.sh wire`.
 # Diagnostics go to the error stream.
 
 param(
@@ -23,7 +24,12 @@ if (-not (Test-Path (Join-Path $PluginSrc "pyproject.toml"))) {
   Log "error: pyproject.toml not found in $PluginSrc"; exit 1
 }
 
-function Emit($cmd) { Write-Output "STATUSLINE_CMD=$cmd" }
+$CommandFile = Join-Path $StableDir "command.txt"
+if (Test-Path $CommandFile) { Remove-Item -Force $CommandFile }
+function Emit($cmd) {
+  [System.IO.File]::WriteAllText($CommandFile, "$cmd`n")  # UTF-8 without a BOM
+  Write-Output "STATUSLINE_CMD=$cmd"
+}
 
 # Claude Code runs the command in Git Bash, or in PowerShell when Git Bash is
 # absent. Forward slashes suit both. Quote only when needed: PowerShell prints a

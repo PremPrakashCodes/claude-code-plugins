@@ -1,15 +1,11 @@
 {
   "name": "notify",
   "description": "Get a desktop, sound, Slack, Teams, Telegram, or phone alert when Claude finishes or needs your permission.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "Prem Prakash Sharma",
     "url": "https://github.com/PremPrakashCodes"
   },
-  "commands": [
-    "./commands/setup.md",
-    "./commands/test.md"
-  ],
   "license": "MIT",
   "userConfig": {
     "desktop": {

@@ -7,6 +7,10 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## 2027-01-01
+
+Everything released since 0.1.0, up to this date.
+
 ### Removed
 
 - `agent-router` plugin and its status-line `router` segment integration.
@@ -43,10 +47,17 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `status-line` 0.4.1, `notify` 0.2.2, `standup` 0.2.1, `recall` 0.1.1: commands are now skills.
+  You use them as before.
+- `status-line` 0.4.1: setup and configuration can only run the plugin's own script without asking,
+  and Claude no longer starts setup by itself. Unknown options and values are refused.
 - `status-line` setup sets `refreshInterval` to 60 seconds when none is set.
 
 ### Fixed
 
+- `status-line` 0.4.1: setup could replace the status line with an empty command. It now runs the
+  command once before it changes `settings.json`.
+- `status-line` 0.4.1: setup and configuration find the plugin's folder by themselves.
 - `notify` 0.2.1: closes the connection when a server answers with an error, and reports the HTTP
   status when a redirect has a malformed address.
 - `status-line` keeps 4 columns free (`widthMargin`) so Claude Code no longer cuts

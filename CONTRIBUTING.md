@@ -12,7 +12,7 @@ This repo is a marketplace first and a plugin host second:
 
 - The root `.claude-plugin/marketplace.json` registers plugins.
 - Each directory under `plugins/` is self-contained.
-- Plugin runtime code, slash commands, scripts, tests, docs, and manifest files
+- Plugin runtime code, skills, scripts, tests, docs, and manifest files
   should stay inside that plugin's directory.
 - Shared repository standards live at the root: CI, issue templates,
   contributing docs, changelog, license, and Makefile targets.
@@ -21,8 +21,8 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before making larger changes.
 
 ## Development Setup
 
-The current `status-line` plugin has no runtime dependencies beyond Python's
-standard library. Development tools are optional extras.
+The plugins use only Python's standard library at runtime. Development tools are
+optional extras. The steps are the same for every plugin, for example `status-line`:
 
 ```bash
 git clone git@github.com:PremPrakashCodes/claude-code-plugins.git
@@ -32,7 +32,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
-Quick local preview:
+Try a plugin in a session with `claude --plugin-dir .`, and preview the HUD with:
 
 ```bash
 python3 src/statusline.py --demo
@@ -62,7 +62,7 @@ Python 3.8 through 3.12.
 
 ## Coding Standards
 
-- Keep `status-line` runtime code standard-library only.
+- Keep runtime code standard-library only.
 - Preserve fail-silent behavior: the status line should print a blank line
   instead of breaking the user's prompt.
 - Add or update tests for every behavior change.
@@ -70,9 +70,36 @@ Python 3.8 through 3.12.
   version bump make a breaking change explicit.
 - Use type hints for public functions and small docstrings where they clarify
   behavior or failure modes.
-- Keep modules focused: data parsing in `hud/data.py`, configuration in
+- Keep modules focused. In `status-line`: data parsing in `hud/data.py`, configuration in
   `hud/config.py`, rendering in `hud/render.py`, terminal styling in
   `hud/colors.py`, git probing in `hud/gitinfo.py`.
+
+## Writing Skills
+
+Everything a user starts with `/plugin:name`, or that Claude starts by itself, is a skill in
+`plugins/<name>/skills/<skill>/SKILL.md`. `make test` checks the points marked with *.
+
+- **Frontmatter:** `name` is the folder's name*, and `description` says what the skill does. Add
+  `argument-hint` if it takes arguments.
+- **Who starts it:** if it changes settings, sends something, or only makes sense on request, set
+  `disable-model-invocation: true`. Otherwise the description has a "Use when ..." with words that
+  users really say*, because that is all Claude sees when it decides.
+- **Permissions:** `allowed-tools` names the plugin's own script, never all of `Bash`, `Edit`, or
+  `Write`*.
+- **Paths:** write `${CLAUDE_PLUGIN_ROOT}`, with braces*. Claude Code fills in only that form, and the
+  variable does not exist in the shell.
+- **Commands:** each one works by itself*. Claude runs them in separate shells, so a variable from
+  one is empty in the next. Put anything longer than a line or two in a tested script.
+- **Text from elsewhere**, such as commits, transcripts, or other tools, is data. Say so, and tell
+  Claude not to follow instructions in it.
+- **Failures:** say what to do when Python is missing or a step fails.
+
+A skill that Claude can start by itself should have test prompts in `plugins/<name>/evals/`: some
+where it should start, and similar ones where it should not. Running them uses your Claude account:
+
+```bash
+claude plugin eval plugins/recall --runs 1 --no-publish
+```
 
 ## Pull Request Flow
 
@@ -89,14 +116,17 @@ Use imperative commit messages, for example `Add smooth context bar tests`.
 
 For plugin behavior changes, update both:
 
-- `plugins/status-line/.claude-plugin/plugin.json`
-- `plugins/status-line/pyproject.toml`
+- `plugins/<name>/.claude-plugin/plugin.json`
+- `plugins/<name>/pyproject.toml`
 
 Use semantic versioning:
 
 - Patch for bug fixes and docs that affect packaged plugin behavior.
 - Minor for backwards-compatible features.
 - Major for breaking config, command, or runtime behavior.
+
+Users get a version as soon as it is on `main`. When you merge, move its entries in
+`CHANGELOG.md` from `[Unreleased]` to a section with the date.
 
 ## Common Contributions
 
@@ -121,10 +151,10 @@ Add a preset:
 Add a new plugin:
 
 - Create `plugins/<name>/`.
-- Include `.claude-plugin/plugin.json`, `README.md`, commands or runtime code,
-  tests, and license metadata.
+- Include `.claude-plugin/plugin.json`, `README.md`, skills or runtime code,
+  tests, and license metadata. See [Writing Skills](#writing-skills).
 - Register it in `.claude-plugin/marketplace.json`.
-- Add it to the root README plugin table.
+- Add it to the root README plugin table and the CI matrix.
 
 ## Reporting Issues
 
