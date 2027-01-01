@@ -5,6 +5,8 @@ argument-hint: "<what you remember> [all] [last 2 weeks]"
 allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/src/recall.py":*), Bash(python "${CLAUDE_PLUGIN_ROOT}/src/recall.py":*)
 ---
 
+# Find an Answer in Past Sessions
+
 Find this in the user's past sessions: "$ARGUMENTS". If that is empty, use the question they
 just asked. If there is none, ask what they are looking for and stop.
 

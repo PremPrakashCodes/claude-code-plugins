@@ -6,6 +6,8 @@ disable-model-invocation: true
 allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/src/standup.py":*), Bash(python "${CLAUDE_PLUGIN_ROOT}/src/standup.py":*)
 ---
 
+# Write a Standup
+
 Write the user's standup. They asked for: "$ARGUMENTS" (empty means the default).
 
 ## 1. Collect

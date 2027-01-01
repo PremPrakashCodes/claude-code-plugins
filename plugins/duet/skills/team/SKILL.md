@@ -1,9 +1,11 @@
 ---
 name: team
 description: Team up with OpenAI Codex so that each covers what the other can't do. Use when part of a task needs something you lack and Codex has, such as generating or editing raster images (photos, illustrations, textures, mockups) or a tool only Codex has here; when a bug or implementation is still unsolved after two real attempts; when risky work needs a second pair of eyes; or when the user asks for Codex, a second opinion, or for both to work together. Not for work you can do well alone, or for SVG, diagrams, and charts.
-argument-hint: "<task for both of you>"
+argument-hint: "<task for both>"
 allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/src/codex.py" ask:*), Bash(python "${CLAUDE_PLUGIN_ROOT}/src/codex.py" ask:*)
 ---
+
+# Work as a Team With Codex
 
 You and Codex are a team for this task. Each fills the other's gaps, and the result should be
 better than either of you would deliver alone. You talk to the user, keep the whole picture, and

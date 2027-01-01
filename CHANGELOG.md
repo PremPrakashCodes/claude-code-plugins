@@ -7,6 +7,12 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `duet` 0.1.1: the argument hint of `/duet:team` is shorter, so that skill checkers no longer
+  mistake it for an XML tag.
+- Every skill starts with a title heading.
+
 ## 2027-01-01
 
 Everything released since 0.1.0, up to this date.

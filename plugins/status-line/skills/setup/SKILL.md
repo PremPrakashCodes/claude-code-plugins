@@ -5,6 +5,8 @@ disable-model-invocation: true
 allowed-tools: AskUserQuestion, Bash(bash "${CLAUDE_PLUGIN_ROOT}/scripts/hud.sh":*)
 ---
 
+# Set Up the Status Line
+
 Set up the status-line HUD for the user: install it, connect it to Claude Code, and show that it
 works.
 
