@@ -1,0 +1,10 @@
+{
+  "name": "kickoff",
+  "description": "Sets up new projects the same careful way every time: requirements, stack, structure, dependencies, configuration, and a checked development environment.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Prem Prakash Sharma",
+    "url": "https://github.com/PremPrakashCodes"
+  },
+  "license": "MIT"
+}
