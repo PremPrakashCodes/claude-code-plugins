@@ -16,7 +16,7 @@ ALERT = Alert(DONE, "shop", "Worked for 2m", 'Secret "plan" <!channel>')
 class Server:
     """A local web server that records requests and answers with ``status``."""
 
-    def __init__(self, status=200):
+    def __init__(self, status=200, location="/elsewhere"):
         self.requests = requests = []
 
         class Handler(BaseHTTPRequestHandler):
@@ -24,7 +24,7 @@ class Server:
                 body = self.rfile.read(int(self.headers["Content-Length"]))
                 requests.append((self.path, dict(self.headers), json.loads(body)))
                 self.send_response(status)
-                self.send_header("Location", "/elsewhere")
+                self.send_header("Location", location)
                 self.end_headers()
 
             def log_message(self, *args):
@@ -61,11 +61,15 @@ class TestPhone(unittest.TestCase):
         self.assertEqual(server.requests[0][2]["message"], ALERT.details)
 
     def test_http_errors_and_redirects_fail(self):
-        for status in (403, 307, 302):
-            with Server(status) as server, self.assertRaises(channels.DeliveryError) as caught:
+        cases = ((403, "/x"), (307, "/x"), (302, "/x"), (302, "http://["), (308, "http://["))
+        for status, location in cases:
+            server = Server(status, location)
+            with server, self.assertRaises(channels.DeliveryError) as caught:
                 channels.send_phone(ALERT, Config(ntfy_url=f"{server.url}/t"))
             self.assertIn(str(status), str(caught.exception))
             self.assertEqual(len(server.requests), 1)
+            # The HTTPError holds the response, which would keep the socket open.
+            self.assertTrue(caught.exception.__context__.fp.closed)
 
     def test_bad_urls(self):
         for url in ("hush", "https://hush", "ftp://hush/t", "https://[hush/t", "http://hu sh/hush"):
