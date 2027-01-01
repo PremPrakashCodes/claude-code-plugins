@@ -18,6 +18,11 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
   mistake it for an XML tag.
 - Every skill starts with a title heading.
 
+### Fixed
+
+- `status-line` 0.4.3: the examples of `/status-line:configure` keep the user's other segments, and
+  hide git without changing the list.
+
 ## 2027-01-01
 
 Everything released since 0.1.0, up to this date.
