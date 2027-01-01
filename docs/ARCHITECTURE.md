@@ -40,6 +40,7 @@ Runtime flow:
 `/status-line:setup` and `/status-line:configure` run `scripts/hud.sh`, one step per call:
 
 1. `install` runs `install.sh` or `install.ps1`, which saves the command to run in `command.txt`.
+   An earlier installation stays until the new one works.
 2. `wire` runs that command once, then writes it to `settings.json`. It never writes a command that
    is missing or prints nothing.
 3. All other steps are in `hud.manage`. It refuses unknown options and values, because the HUD
@@ -54,7 +55,8 @@ The `notify` plugin is a set of hooks with no install step. Every hook runs
 
 1. `notifier.config.load()` reads the plugin options Claude Code exports.
 2. `notifier.events.to_alert()` decides whether the event deserves an alert.
-   `UserPromptSubmit` only records when the turn began.
+   `UserPromptSubmit` only records when the turn began, and `Interrupt` that it ended. Prompts in
+   between, such as a background agent's report, don't restart the clock.
 3. `notifier.channels.deliver()` sends to every enabled channel at once.
 
 `/notify:setup` and `/notify:test` use a hook too, because only hooks receive the saved

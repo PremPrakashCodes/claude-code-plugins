@@ -11,13 +11,16 @@ Worked for 4m 12s               Claude needs your permission to use Bash
 
 ## Install
 
-From within Claude Code, with this marketplace added:
+From within Claude Code:
 
 ```text
-/plugin install notify
+/plugin install notify --marketplace PremPrakashCodes/claude-code-plugins
 /reload-plugins
 /notify:test
 ```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add PremPrakashCodes/claude-code-plugins` first,
+and install without `--marketplace`.
 
 Desktop and sound work right away. `/notify:test` sends a test alert to every channel
 that is on and reports which ones worked.

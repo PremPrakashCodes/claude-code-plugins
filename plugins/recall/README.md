@@ -15,12 +15,15 @@ cd ~/code/shop && claude --resume 1a2b3c4d-...
 
 ## Install
 
-From within Claude Code, with this marketplace added:
+From within Claude Code:
 
 ```text
-/plugin install recall
+/plugin install recall --marketplace PremPrakashCodes/claude-code-plugins
 /reload-plugins
 ```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add PremPrakashCodes/claude-code-plugins` first,
+and install without `--marketplace`.
 
 Requires Python 3.8+ on your PATH. `git` is optional; with it, subfolders and worktrees of a
 repository count as one project.
