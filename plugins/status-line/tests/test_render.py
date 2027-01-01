@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest import mock
 
@@ -304,6 +305,16 @@ class TestRender(unittest.TestCase):
         cfg = build_config(segments=["model", "bogus", "context"], context={"value": "percent"})
         line = visible(screenshot_payload(), cfg)
         self.assertEqual(line, "[Opus 4.8] | ctx ▰▱▱▱▱▱▱▱▱▱ 9%")
+
+
+class TestWindows(unittest.TestCase):
+    def test_width_is_unknown_without_o_nonblock(self):
+        # Windows raises this for os.O_NONBLOCK, which is an argument of os.open.
+        with mock.patch.dict(os.environ), mock.patch.object(
+            render_mod.os, "open", side_effect=AttributeError
+        ):
+            os.environ.pop("COLUMNS", None)
+            self.assertEqual(render_mod._columns(), 0)
 
 
 if __name__ == "__main__":

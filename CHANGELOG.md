@@ -22,6 +22,7 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 - `status-line` 0.4.4:
   - A failed update keeps the installed HUD, and setup falls back to Python when `uv` fails.
+  - On Windows, the HUD is no longer blank when the terminal width is unknown.
   - On Windows, setup notices when the installation failed, and checks the command before saving it.
   - Without an installation, the HUD runs the newest version in the plugin cache, also after 0.9.
   - A config file with a byte order mark works, and one that isn't UTF-8 no longer blanks the HUD.
