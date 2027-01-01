@@ -40,3 +40,14 @@ jobs:
       - name: Check formatting
         working-directory: plugins/${{ matrix.plugin }}
         run: ruff format --check .
+
+  # The one check branch protection requires, so the matrix can change freely.
+  all-checks-passed:
+    name: All checks passed
+    if: always()
+    needs: [plugins]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fail unless every plugin job succeeded
+        if: needs.plugins.result != 'success'
+        run: exit 1
