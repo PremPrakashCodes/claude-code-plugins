@@ -16,7 +16,7 @@ ID = "01a2d062-580c"
 
 # Stands in for the Codex CLI: records how it was called, then does what the test planned.
 FAKE = """#!{python}
-import json, os, sys
+import json, os, subprocess, sys
 from pathlib import Path
 plan = json.loads(Path({plan!r}).read_text())
 seen = {{"args": sys.argv[1:], "prompt": sys.stdin.buffer.read().decode("utf-8")}}
@@ -26,6 +26,8 @@ for name, text in plan["files"].items():
     Path(name).write_text(text)
 for name in plan["delete"]:
     os.remove(name)
+if plan["run"]:
+    subprocess.run(plan["run"], check=True, stdout=subprocess.DEVNULL)
 for event in plan["events"]:
     print(event if isinstance(event, str) else json.dumps(event))
 print(plan["stderr"], file=sys.stderr)
@@ -64,11 +66,12 @@ class TestCli(unittest.TestCase):
         os.chdir(self.repo)
         self.plan()
 
-    def plan(self, *events, files=None, delete=(), stderr="", code=0):
+    def plan(self, *events, files=None, delete=(), run=(), stderr="", code=0):
         plan = {
             "events": events or (START, says("All good"), DONE),
             "files": files or {},
             "delete": list(delete),
+            "run": list(run),
             "stderr": stderr,
             "exit": code,
         }
@@ -106,11 +109,14 @@ class TestCli(unittest.TestCase):
         self.assertTrue(self.call()["prompt"].endswith("Claude's message:\n\nWhy? é\n"))
         self.assertIn("Need from Claude", self.call()["prompt"])
         self.assertIn("read-only", self.call()["args"])
+        self.assertIn("--ignore-rules", self.call()["args"])
 
     def test_follow_up_is_sent_as_it_is(self):
         self.run_cli("ask", "--resume", ID, prompt="And now?")
         self.assertEqual(self.call()["prompt"], "And now?")
-        self.assertEqual(self.call()["args"][-2:], ["resume", ID])
+        args = self.call()["args"]
+        self.assertEqual(args[-2:], ["resume", ID])
+        self.assertEqual(args[args.index("--cd") + 1], str(self.repo))  # not where it started
 
     def test_work_lists_only_what_changed(self):
         self.commit(a="1", b="1", c="1", d="1")
@@ -138,6 +144,14 @@ class TestCli(unittest.TestCase):
         self.commit()
         self.assertIn("No files changed.", self.run_cli("work")[1])
 
+    def test_work_reports_commits(self):
+        self.commit(a="1")
+        identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        self.plan(files={"a": "2"}, run=["git", *identity, "commit", "-qam", "sneaky"])
+        out = self.run_cli("work")[1]
+        self.assertIn("The current commit changed from", out)
+        self.assertNotIn("No files changed", out)
+
     def test_work_needs_a_repository(self):
         code, _, err = self.run_cli("work")
         self.assertEqual(code, 2)
@@ -159,10 +173,41 @@ class TestCli(unittest.TestCase):
         Path("art/codex-1.png").write_text("mine")
         self.plan(files={str(folder / "a.png"): "a", str(folder / "b.webp"): "b"})
         out = self.run_cli("ask", "--save-images", "art")[1]
-        paths = [os.path.join("art", n) for n in ("codex-2.png", "codex-3.webp")]
+        paths = [os.path.join("art", n) for n in ("codex-2.png", "codex-1.webp")]
         self.assertIn(f"Generated images:\n- {paths[0]}\n- {paths[1]}\n", out)
         self.assertEqual(Path("art/codex-1.png").read_text(), "mine")
         self.assertEqual(Path(paths[1]).read_text(), "b")
+
+    def test_only_images_are_listed(self):
+        folder = self.tmp / "home" / "generated_images" / ID
+        folder.mkdir(parents=True)
+        (folder / "link.png").symlink_to(self.codex)
+        self.plan(files={str(folder / "notes.txt"): "x"})
+        self.assertNotIn("Generated images", self.run_cli("ask", "--save-images", "art")[1])
+
+    def test_image_that_cannot_be_copied(self):
+        folder = self.tmp / "home" / "generated_images" / ID
+        self.plan(files={str(folder / "a.png"): "a"})
+        with mock.patch("shutil.copyfileobj", side_effect=OSError("disk full")):
+            _, out, err = self.run_cli("ask", "--save-images", "art")
+        self.assertIn(f"- {folder / 'a.png'}\n", out)
+        self.assertIn("disk full", err)
+        self.assertEqual(os.listdir("art"), [])
+
+    def test_saving_images_creates_no_folder_outside(self):
+        folder = self.tmp / "home" / "generated_images" / ID
+        self.plan(files={str(folder / "a.png"): "a"})
+        self.run_cli("ask", "--save-images", "../new/../repo/art")
+        self.assertFalse((self.tmp / "new").exists())
+        self.assertTrue(Path("art/codex-1.png").exists())
+
+    def test_folder_replaced_during_the_run(self):
+        folder = self.tmp / "home" / "generated_images" / ID
+        (self.tmp / "outside").mkdir()
+        link = ["ln", "-s", str(self.tmp / "outside"), "art"]
+        self.plan(files={str(folder / "a.png"): "a"}, run=link)
+        self.assertIn("no longer inside", self.run_cli("ask", "--save-images", "art")[2])
+        self.assertEqual(os.listdir(self.tmp / "outside"), [])
 
     def test_saves_images_only_inside_the_current_folder(self):
         Path("link").symlink_to(self.tmp)
@@ -210,7 +255,7 @@ class TestCli(unittest.TestCase):
 
 class TestCommand(unittest.TestCase):
     def test_an_option_separates_images_from_resume(self):
-        args = runner.command("codex", False, ["/a.png", "/b.png"], resume=ID, model="m")
+        args = runner.command("codex", False, "/repo", ["/a.png", "/b.png"], resume=ID, model="m")
         images = [i for i, a in enumerate(args) if a.startswith("--image=")]
         self.assertEqual(len(images), 2)
         self.assertEqual(args[images[-1] + 1], "--sandbox")

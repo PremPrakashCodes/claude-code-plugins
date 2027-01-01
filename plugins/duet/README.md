@@ -70,7 +70,8 @@ the files that changed, apart from git-ignored ones, so that it can review them.
 images are copied into your project as new files, never over existing ones.
 
 The limits come from Codex's own sandbox, whatever your Codex configuration says. They cover the
-commands Codex runs, not MCP servers and apps you have connected to Codex.
+commands Codex runs, **not MCP servers and apps you have connected to Codex**. Those follow their own
+settings in Codex, also in `ask` mode, and may be able to change things.
 
 ## Privacy and Cost
 

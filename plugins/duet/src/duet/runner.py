@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 _ERROR_CHARS = 2000
+_IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 
 @dataclass
@@ -22,14 +23,17 @@ class Result:
 
 
 def command(
-    codex: str, write: bool, images: list[str], resume: str = "", model: str = ""
+    codex: str, write: bool, folder: str, images: list[str], resume: str = "", model: str = ""
 ) -> list[str]:
     """The prompt is not part of it; Codex reads that from stdin."""
-    args = [codex, "exec", "--json", "--skip-git-repo-check"]
+    # A resumed session would otherwise work in the folder it started in, even another project.
+    args = [codex, "exec", "--json", "--skip-git-repo-check", "--cd", folder]
     # ``--image`` takes every value after it, even "resume", so another option must follow.
     args += [f"--image={os.path.abspath(i)}" for i in images]
     # Always explicit, because the user's Codex config may allow more.
     args += ["--sandbox", "workspace-write" if write else "read-only"]
+    if not write:  # the user's rules can let commands run outside the sandbox
+        args.append("--ignore-rules")
     if model:
         args += ["--model", model]
     if resume:
@@ -91,23 +95,25 @@ def run(args: list[str], prompt: str, on_session: Callable[[str], None]) -> Resu
     return result
 
 
-def save_images(images: list[str], folder: str) -> list[str]:
-    """Copy images to ``folder`` as codex-1.png and so on, without replacing any file."""
-    saved = []
-    number = 0
+def save_image(image: str, folder: str) -> str:
+    """Copy it to ``folder`` as codex-1.png or the next free number, never replacing a file."""
     os.makedirs(folder, exist_ok=True)
-    for image in images:
+    number = 0
+    with open(image, "rb") as source:
         while True:
             number += 1
             path = os.path.join(folder, f"codex-{number}{os.path.splitext(image)[1]}")
             try:
-                with open(path, "xb") as target, open(image, "rb") as source:
-                    shutil.copyfileobj(source, target)
+                target = open(path, "xb")
             except FileExistsError:
                 continue
-            saved.append(path)
-            break
-    return saved
+            try:
+                with target:
+                    shutil.copyfileobj(source, target)
+            except OSError:
+                os.remove(path)  # half an image is worse than none
+                raise
+            return path
 
 
 def generated_images(session: str) -> set[str]:
@@ -117,6 +123,10 @@ def generated_images(session: str) -> set[str]:
         return set()
     try:
         folder = Path(home) / "generated_images" / session
-        return {str(p) for p in folder.iterdir() if p.is_file()}
+        return {
+            str(p)
+            for p in folder.iterdir()
+            if p.suffix.lower() in _IMAGE_TYPES and p.is_file() and not p.is_symlink()
+        }
     except OSError:
         return set()

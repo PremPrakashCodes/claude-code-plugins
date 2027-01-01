@@ -17,9 +17,22 @@ def _session(text: str) -> str:
     return text
 
 
-def _inside(folder: str) -> bool:
-    here = os.path.realpath(os.getcwd())
+def _inside(folder: str, here: str) -> bool:
     return os.path.realpath(folder).startswith(os.path.join(here, ""))
+
+
+def _save(images: list[str], folder: str, here: str) -> list[str]:
+    """Where each image is now: its copy, or the original if it couldn't be copied."""
+    paths = []
+    for image in images:
+        try:
+            if not _inside(folder, here):  # the folder can be replaced while Codex runs
+                raise OSError(f"{folder} is no longer inside the current folder")
+            paths.append(os.path.relpath(runner.save_image(image, folder), here))
+        except OSError as e:
+            print(f"\nCould not save an image: {e}", file=sys.stderr)
+            paths.append(image)
+    return paths
 
 
 def _section(title: str, items: list[str]) -> None:
@@ -45,12 +58,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", default="", help="instead of the one in the Codex config")
     args = parser.parse_args(argv)
     resume = args.resume or ""
+    here = os.path.realpath(os.getcwd())
+    # Resolved once, so that a path such as new/../../x can't create folders on its way.
+    save_to = os.path.realpath(args.save_images) if args.save_images else ""
 
     for image in args.image:
         if not os.path.isfile(image):
             parser.error(f"no image at {image!r}")
     # `ask` runs without a permission prompt, so it must not write anywhere else.
-    if args.save_images and not _inside(args.save_images):
+    if save_to and not _inside(save_to, here):
         parser.error("--save-images needs a folder inside the current one")
     prompt = "" if sys.stdin.isatty() else sys.stdin.buffer.read().decode("utf-8", "replace")
     if not prompt.strip():
@@ -62,16 +78,17 @@ def main(argv: list[str] | None = None) -> int:
 
     write = args.mode == "work"
     before = None
-    root = ""
+    root = commit = ""
     if write:
-        root = changes.repository(os.getcwd())
+        root = changes.repository(here)
         before = changes.snapshot(root) if root else None
+        commit = changes.head(root) if root else ""
         if before is None:
             parser.error("work needs a git repository, so that changes can be reviewed; use ask")
     old_images = runner.generated_images(resume)
 
     result = runner.run(
-        runner.command(codex, write, args.image, resume, args.model),
+        runner.command(codex, write, here, args.image, resume, args.model),
         prompt if resume else agreement.first_prompt(prompt),  # a session remembers it
         lambda session: print(f"Session: {session}", flush=True),
     )
@@ -79,20 +96,21 @@ def main(argv: list[str] | None = None) -> int:
     if result.answer:
         print(f"\n{result.answer}")
     images = sorted(runner.generated_images(result.session) - old_images)
-    if images and args.save_images:
-        try:
-            images = runner.save_images(images, args.save_images)
-        except OSError as e:
-            print(f"\nCould not save the images: {e}", file=sys.stderr)
-    _section("Generated images", images)
+    _section("Generated images", _save(images, save_to, here) if save_to else images)
     if before is not None:  # also after a failure, which can leave half of the work behind
         after = changes.snapshot(root)
+        new_commit = changes.head(root)
+        if new_commit != commit:
+            print(
+                f"\nThe current commit changed from {commit or 'none'} to {new_commit or 'none'}."
+            )
+            print("Review that too; the list below only has uncommitted changes.")
         if after is None:
             print("\nCould not list the changed files; check git status.")
         else:
             changed = changes.compare(before, after)
             _section(f"Changed in {root}", changed)
-            if not changed:
+            if not changed and new_commit == commit:
                 print("\nNo files changed.")
     if result.error:
         sys.stdout.flush()

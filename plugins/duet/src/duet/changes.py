@@ -29,6 +29,11 @@ def repository(folder: str) -> str:
     return (_git(folder, "rev-parse", "--show-toplevel") or "").rstrip("\r\n")
 
 
+def head(root: str) -> str:
+    """The current commit, or an empty string before the first one."""
+    return (_git(root, "rev-parse", "--verify", "--quiet", "HEAD") or "").strip()
+
+
 def snapshot(root: str) -> Snapshot | None:
     """Every file that differs from the last commit, or None when git fails."""
     output = _git(root, "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames")
