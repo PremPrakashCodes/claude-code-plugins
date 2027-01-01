@@ -82,6 +82,22 @@ There is no index; each search reads the transcripts again. Matches in other pro
 only counted unless `--all` is given. `standup` has its own, similar transcript reader,
 because plugins are installed separately and can't share code.
 
+## duet Runtime
+
+The `duet` plugin is one skill, `team`, which Claude starts when Codex can fill a gap. Claude
+writes a message for Codex and pipes it to `src/codex.py`:
+
+1. `duet.changes.snapshot()` records the modified files, in `work` mode only.
+2. `duet.agreement` puts the working rules for Codex before the first task of a session.
+   Follow-ups are sent as they are, because the session remembers them.
+3. `duet.runner.run()` starts `codex exec` and reads its JSON events. The sandbox mode is
+   always passed, so the user's Codex configuration can't widen it.
+4. `duet.cli` prints the session ID, the answer, new images, and the changed files. After a
+   failure too, because Codex may have done half of the work.
+
+When to bring in Codex, how the two work together, and how to check the result are up to the
+instructions in `SKILL.md`; the script makes no such decisions.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.

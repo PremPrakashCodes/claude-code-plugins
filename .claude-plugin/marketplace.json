@@ -21,6 +21,10 @@
     {
       "name": "recall",
       "source": "./plugins/recall"
+    },
+    {
+      "name": "duet",
+      "source": "./plugins/duet"
     }
   ]
 }
