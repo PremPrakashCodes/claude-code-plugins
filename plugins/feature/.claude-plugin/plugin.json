@@ -1,0 +1,10 @@
+{
+  "name": "feature",
+  "description": "Build features step by step: explore the codebase, settle open questions, agree on a design, then build, test, and review it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Prem Prakash Sharma",
+    "url": "https://github.com/PremPrakashCodes"
+  },
+  "license": "MIT"
+}

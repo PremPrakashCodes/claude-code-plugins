@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -55,6 +56,13 @@ class TestPlugins(unittest.TestCase):
             with self.subTest(str(plugin.relative_to(ROOT))):
                 self.assertFalse((plugin / "commands").exists())
                 self.assertTrue(list(plugin.glob("skills/*/SKILL.md")))
+
+    def test_git_ignores_no_skill(self):
+        """A skill named like build output, such as build, would be missing after installing."""
+        for skill in SKILLS:
+            with self.subTest(str(skill.relative_to(ROOT))):
+                command = ["git", "check-ignore", "--no-index", "-q", str(skill)]
+                self.assertEqual(subprocess.run(command, cwd=ROOT).returncode, 1)
 
     def test_skill_frontmatter(self):
         for skill in SKILLS:

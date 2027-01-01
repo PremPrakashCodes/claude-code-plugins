@@ -12,6 +12,7 @@ plugin marketplace. Every plugin lives in its own directory under `plugins/`.
 | [duet](plugins/duet)               | Claude and OpenAI Codex work as a team, and each does what the other can't.                                              |
 | [kickoff](plugins/kickoff)         | Sets up new projects step by step, from requirements and stack to a checked, running start.                              |
 | [tidy](plugins/tidy)               | Safely frees disk space from caches, Docker, and old build files.                                                        |
+| [feature](plugins/feature)         | Builds features step by step: explore, ask, design, build, test, and review.                                             |
 
 ## Install
 
@@ -31,17 +32,18 @@ Then install the plugins you want, and reload:
 /plugin install duet
 /plugin install kickoff
 /plugin install tidy
+/plugin install feature
 /reload-plugins
 ```
 
-Finish with the setup commands. `standup`, `recall`, `duet`, `kickoff`, and `tidy` need none:
+Finish with the setup commands. `standup`, `recall`, `duet`, `kickoff`, `tidy`, and `feature` need none:
 
 ```text
 /status-line:setup
 /notify:setup
 ```
 
-All need Python 3.8 or newer on your PATH. `status-line` can use
+All but `feature` need Python 3.8 or newer on your PATH. `status-line` can use
 [`uv`](https://docs.astral.sh/uv/) instead. `duet` also needs the
 [Codex CLI](https://developers.openai.com/codex/cli), logged in.
 
@@ -142,6 +144,18 @@ in projects you haven't touched for months. You see the list first, and pick wha
 
 [Read more](plugins/tidy/README.md).
 
+## feature
+
+Large features that fit the code you already have. Claude explores the codebase, asks what is unclear, and
+shows a design. Once you agree, it builds the feature, tests it, and has it reviewed:
+
+```text
+/feature:build add caching
+/feature:build add rate limiting
+```
+
+[Read more](plugins/feature/README.md).
+
 ## Update
 
 In your terminal:
@@ -155,6 +169,7 @@ claude plugin update recall@PremPrakashCodes
 claude plugin update duet@PremPrakashCodes
 claude plugin update kickoff@PremPrakashCodes
 claude plugin update tidy@PremPrakashCodes
+claude plugin update feature@PremPrakashCodes
 ```
 
 Then run `/reload-plugins` in any open session. After updating `status-line`, also run
@@ -172,6 +187,11 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |   |   |-- .claude-plugin/      # Plugin manifest
 |   |   |-- skills/              # /duet:team
 |   |   |-- src/duet/            # Runtime package
+|   |   `-- tests/               # Unit tests
+|   |-- feature/
+|   |   |-- .claude-plugin/      # Plugin manifest
+|   |   |-- agents/              # Explorer, architect, and reviewer
+|   |   |-- skills/              # /feature:build
 |   |   `-- tests/               # Unit tests
 |   |-- kickoff/
 |   |   |-- .claude-plugin/      # Plugin manifest
@@ -262,6 +282,7 @@ Claude Code installs plugins from the default branch, so pushing to `main` relea
 - [recall](plugins/recall/README.md) - searching, what it covers, and privacy.
 - [duet](plugins/duet/README.md) - how the two work together, what Codex may do, and privacy.
 - [kickoff](plugins/kickoff/README.md) - the steps, your own standards, and privacy.
+- [feature](plugins/feature/README.md) - the steps, the agents, and your own rules.
 - [Architecture](docs/ARCHITECTURE.md) - project boundaries, runtime flow, and
   extension points.
 - [Contributing](CONTRIBUTING.md) - local workflow, coding standards, and PR
