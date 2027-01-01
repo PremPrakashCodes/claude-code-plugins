@@ -1,0 +1,10 @@
+{
+  "name": "tidy",
+  "description": "Safely free disk space from caches, Docker, old build files, and the Trash. You choose what goes.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Prem Prakash Sharma",
+    "url": "https://github.com/PremPrakashCodes"
+  },
+  "license": "MIT"
+}

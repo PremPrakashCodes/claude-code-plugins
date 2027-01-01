@@ -123,6 +123,22 @@ The `kickoff` plugin is one skill, `new`, which Claude can also start by itself.
 There are no project templates here. Official generators create the files, because templates would
 soon be out of date.
 
+## tidy Runtime
+
+The `tidy` plugin is one skill, `storage`, which only the user can start. Claude runs `src/tidy.py`
+twice, and the user chooses in between:
+
+1. `scan` lists caches, build folders of idle projects, storage that other tools manage, and the Trash. It only
+   reads, so the skill allows it without asking.
+2. `clean` deletes the folders named. The skill doesn't allow it in advance, so Claude Code asks for
+   permission as usual.
+
+`storage.rules` alone decides what may be deleted, and both commands ask it. `clean` therefore
+refuses any path that `scan` could not have listed, whatever Claude passes to it. When in doubt, such
+as when git can't be asked, the answer is no. App caches are a fixed list, because some apps keep real
+data in theirs, and are refused while the app runs. The user's keep list, in `storage.records`, comes before all rules, and
+nothing runs if it can't be read.
+
 ## Design Principles
 
 - Runtime code uses only Python's standard library.
