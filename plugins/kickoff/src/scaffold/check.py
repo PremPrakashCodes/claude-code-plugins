@@ -30,6 +30,8 @@ _GENERATED = {
 }
 _EXAMPLES = (".example", ".sample", ".template", ".dist")
 _SECRET = re.compile(r"(\.env(\..+)?|.+\.(pem|key|p12|pfx|keystore|jks)|id_(rsa|ed25519|ecdsa))")
+# Vite and Next.js projects commit these, with defaults that are not secret.
+_SHARED_ENV = (".env.development", ".env.test")
 _LOCKFILES = {
     "package.json": (
         "package-lock.json",
@@ -64,9 +66,9 @@ def _is_secret(name: str) -> bool:
     return bool(_SECRET.fullmatch(name)) and not name.endswith(_EXAMPLES)
 
 
-def _committable(files: list[str]) -> list[str]:
-    """Problems with what git would commit."""
-    problems = []
+def _committable(files: list[str]) -> tuple[list[str], list[str]]:
+    """Problems and warnings about what git would commit."""
+    problems, warnings = [], []
     generated = set()
     for name in files:
         parts = PurePosixPath(name).parts
@@ -75,10 +77,12 @@ def _committable(files: list[str]) -> list[str]:
             generated.add("/".join(parts[: index + 1]))
         elif name.endswith("/"):
             problems.append(f"{name} is its own git repository. Remove its .git folder.")
+        elif parts[-1] in _SHARED_ENV:
+            warnings.append(f"Git would commit {name}. Make sure that it holds no secrets.")
         elif _is_secret(parts[-1]):
             problems.append(f"{name} may hold secrets and is not ignored by git.")
     problems += [f"{name}/ is generated and is not ignored by git." for name in sorted(generated)]
-    return problems
+    return problems, warnings
 
 
 def _readme(folder: Path) -> tuple[list[str], list[str]]:
@@ -154,7 +158,9 @@ def run(folder: Path) -> tuple[list[str], list[str]]:
         warnings.append("Not a git repository, so what git would commit was not checked.")
     else:
         files, top = tracked, git.root(folder) or folder
-        problems += _committable(files)
+        found = _committable(files)
+        problems += found[0]
+        warnings += found[1]
         if not any((p / ".gitignore").is_file() for p in {folder, top}):
             problems.append("There is no .gitignore.")
     files = [f for f in files if not _GENERATED.intersection(PurePosixPath(f).parts)]

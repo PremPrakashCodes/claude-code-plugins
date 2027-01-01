@@ -57,6 +57,15 @@ class TestCheck(unittest.TestCase):
         self.assertIn(".env.local may hold secrets", problems[0])
         self.assertIn("certs/server.key may hold secrets", problems[1])
 
+    def test_shared_env_files_are_only_a_warning(self):
+        self.add(".env.development")
+        self.add(".env.development.local")
+        problems, warnings = self.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn(".env.development.local may hold secrets", problems[0])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("Git would commit .env.development.", warnings[0])
+
     def test_ignored_env_without_example(self):
         self.add(".env")
         self.assertEqual(
