@@ -108,8 +108,12 @@ def send_sound(alert: Alert, config: Config) -> None:
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """A redirect would resend the token to another address, so treat it as an error."""
 
-    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+    # Stop before urllib parses the new address: a malformed one would raise an error
+    # that leaves the response open.
+    def http_error_302(self, *args: Any, **kwargs: Any) -> None:
         return None
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
 
 def _request(url: str, data: dict[str, Any] | None = None, **headers: str) -> bytes:
@@ -123,6 +127,7 @@ def _request(url: str, data: dict[str, Any] | None = None, **headers: str) -> by
         with urllib.request.build_opener(_NoRedirect).open(request, timeout=_TIMEOUT) as response:
             return response.read(_MAX_RESPONSE)
     except urllib.error.HTTPError as exc:
+        exc.close()  # the error is also the open response
         raise DeliveryError(f"the server answered HTTP {exc.code}") from None
     except OSError:  # includes URLError and timeouts
         raise DeliveryError("could not reach the server") from None

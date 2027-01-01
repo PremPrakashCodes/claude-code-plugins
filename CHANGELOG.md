@@ -47,6 +47,8 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `notify` 0.2.1: closes the connection when a server answers with an error, and reports the HTTP
+  status when a redirect has a malformed address.
 - `status-line` keeps 4 columns free (`widthMargin`) so Claude Code no longer cuts
   the line off, and counts emoji and CJK characters as two columns.
 - `status-line` no longer goes blank when Python defaults to a legacy Windows code
