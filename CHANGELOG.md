@@ -7,11 +7,6 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Fixed
-
-- `status-line` 0.4.3: the examples of `/status-line:configure` keep the user's other segments, and
-  hide git without changing the list.
-
 ## 2027-01-02
 
 ### Changed
@@ -22,6 +17,11 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 - `duet` 0.1.1: the argument hint of `/duet:team` is shorter, so that skill checkers no longer
   mistake it for an XML tag.
 - Every skill starts with a title heading.
+
+### Fixed
+
+- `status-line` 0.4.3: the examples of `/status-line:configure` keep the user's other segments, and
+  hide git without changing the list.
 
 ## 2027-01-01
 
