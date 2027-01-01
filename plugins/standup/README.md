@@ -4,16 +4,19 @@ Write your daily standup or weekly summary from what you did: your git commits a
 [Claude Code](https://claude.com/claude-code) sessions, across all your projects.
 
 ```text
-Done
-- shop: customers stay logged in after a token refresh
-- blog: published the search page
+Done:
+- Fixed the login bug on shop, people were getting logged out after a token refresh
+- Search page is up on blog
 
-In progress
-- shop: cart totals with discounts, not committed yet
+In Progress:
+- Cart totals with discounts on shop, not committed yet
 
-Blockers
-- None noted
+Blocked:
+- None
 ```
+
+The lines are short and casual. If your team uses another format, ask for it:
+`/standup:standup as one short paragraph`.
 
 ## Install
 
@@ -47,9 +50,11 @@ The update is only shown to you. Nothing is posted anywhere.
 - **Commits** you made on any local branch, matched by the `user.email` git uses in that
   repository. Merge commits are left out. If you also commit with another address, add it:
   `/standup:standup week, also count me@work.com`.
-- **Changes you have not committed yet**, as a number of files.
-- **Claude Code sessions**: the title, some of your prompts, and the start of Claude's last
-  reply. This covers work that has no commit, such as research.
+- **Changes you have not committed yet**: the names of the changed files, not their content.
+  A project with no commits or sessions in the period still shows up if one of those files
+  changed in the last 7 days, or in the period if that is longer.
+- **Claude Code sessions**: the title, every prompt you typed (long ones are shortened), and the
+  start of Claude's last reply. This covers work that has no commit, such as research.
 
 It looks in the current folder and in every project you have used Claude Code in. Projects
 in temporary folders are skipped.
@@ -57,9 +62,9 @@ in temporary folders are skipped.
 ## Privacy
 
 The script runs on your computer and sends nothing itself. Its report becomes part of your
-Claude Code conversation, like any file Claude reads. It can include prompts from **all**
-your projects, so add `here` when one project should not see the others, and read the
-update before you share it.
+Claude Code conversation, like any file Claude reads. It can include prompts and file names
+from **all** your projects, so add `here` when one project should not see the others, and
+read the update before you share it.
 
 ## Troubleshooting
 

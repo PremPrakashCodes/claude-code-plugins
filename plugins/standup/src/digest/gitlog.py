@@ -19,7 +19,8 @@ class Repo:
     root: str
     branch: str = ""
     commits: list[str] = field(default_factory=list)  # subjects, oldest first
-    uncommitted: int = 0  # changed files right now
+    uncommitted: list[str] = field(default_factory=list)  # changed files now, newest first
+    changed_at: list[float] = field(default_factory=list)  # when those files last changed
     problem: str = ""
 
 
@@ -73,6 +74,26 @@ def _commits(repo: Repo, period: Period, authors: set[str]) -> None:
     repo.commits = [subject for _, subject in sorted(found)]
 
 
+def _uncommitted(repo: Repo) -> None:
+    out = _run(["status", "--porcelain", "-z"], repo.root)
+    entries = iter(out.split("\0") if out else [])
+    found = []
+    for entry in entries:
+        if len(entry) < 4:
+            continue
+        state, path = entry[:2], entry[3:]
+        if "R" in state or "C" in state:
+            next(entries, None)  # the old name follows
+        try:
+            changed = os.lstat(os.path.join(repo.root, path)).st_mtime
+        except OSError:
+            changed = 0.0  # deleted, so the time is unknown
+        found.append((changed, path))
+    found.sort(key=lambda item: (-item[0], item[1]))
+    repo.uncommitted = [path for _, path in found]
+    repo.changed_at = [changed for changed, _ in found if changed]
+
+
 def collect(root: str, period: Period, extra_authors: list[str]) -> Repo:
     repo = Repo(root)
     repo.branch = (_run(["symbolic-ref", "--short", "-q", "HEAD"], root) or "").strip()
@@ -82,6 +103,5 @@ def collect(root: str, period: Period, extra_authors: list[str]) -> Repo:
         _commits(repo, period, authors)
     else:
         repo.problem = "no commits read, because git user.email is not set"
-    status = _run(["status", "--porcelain"], root)
-    repo.uncommitted = len(status.splitlines()) if status else 0
+    _uncommitted(repo)
     return repo

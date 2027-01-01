@@ -15,6 +15,9 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 - `recall` 0.1.0: `/recall:find` answers from your past Claude Code sessions and gives the
   command to resume them.
+- `standup` 0.2.0: updates are written in short, casual lines under Done, In Progress, and
+  Blocked. The report names uncommitted files, and includes projects with recent unfinished
+  work but no commits or sessions. It also has every prompt of every session, not just some.
 - `standup` 0.1.0: `/standup:standup` writes a daily standup or weekly summary from your
   commits and Claude Code sessions.
 - `notify` 0.2.0: Microsoft Teams alerts, and `/notify:setup` to set up each channel. It

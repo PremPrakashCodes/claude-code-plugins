@@ -126,16 +126,56 @@ class TestCli(unittest.TestCase):
         (self.shop / "new.txt").write_text("x")
         self.assertIn("Uncommitted right now: 1 changed file(s) on ", self.run_cli())
 
+    def test_uncommitted_files_are_named(self):
+        for name in ("old name.txt", "gone.txt"):
+            (self.shop / name).write_text(name)
+        self.git(self.shop, "add", ".")
+        self.commit(self.shop, "Add files")
+        self.git(self.shop, "mv", "old name.txt", "new name.txt")
+        (self.shop / "gone.txt").unlink()
+        out = self.run_cli()
+        self.assertIn("2 changed file(s)", out)
+        self.assertIn("\n- new name.txt\n- gone.txt\n", out)
+        self.assertNotIn("old name.txt", out)
+
+    def test_many_uncommitted_files_are_shortened(self):
+        for i in range(12):
+            (self.shop / f"{i}.txt").write_text("x")
+        out = self.run_cli()
+        self.assertIn("12 changed file(s)", out)
+        self.assertIn("- (2 more)", out)
+
+    def test_unfinished_work_without_commits_or_sessions(self):
+        path = self.shop / "cart.txt"
+        path.write_text("x")
+
+        def changed(days_ago):
+            at = (datetime.now() - timedelta(days=days_ago)).timestamp()
+            os.utime(path, (at, at))
+
+        changed(5)
+        self.assertIn("- cart.txt", self.run_cli("today"))
+        changed(20)
+        self.assertNotIn("cart.txt", self.run_cli("today"))
+        self.assertIn("- cart.txt", self.run_cli("30d"))
+
     def test_missing_email_is_noted(self):
         os.chdir(self.repo("anon", email=""))
         self.assertIn("anon: no commits read, because git user.email is not set", self.run_cli())
 
-    def test_long_sessions_are_shortened(self):
-        self.session(self.shop, *(f"prompt {i}" for i in range(9)), "x" * 500)
+    def test_every_prompt_is_shown(self):
+        self.session(self.shop, *(f"prompt {i}." for i in range(30)), "x" * 500)
         out = self.run_cli()
-        self.assertIn("(4 more)", out)
-        self.assertNotIn("prompt 4", out)
-        self.assertNotIn("x" * 201, out)
+        for i in range(30):
+            self.assertIn(f"asked: prompt {i}.", out)
+        self.assertIn("x" * 300, out)
+        self.assertNotIn("x" * 401, out)
+
+    def test_long_reports_shorten_prompts_but_keep_them_all(self):
+        self.session(self.shop, *(f"prompt {i}. " + "x" * 500 for i in range(150)))
+        out = self.run_cli()
+        self.assertEqual(out.count("asked: prompt "), 150)
+        self.assertLessEqual(len(out), 28_001)
 
     def test_bad_period(self):
         err = io.StringIO()
