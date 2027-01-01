@@ -38,22 +38,55 @@ if [ ! -f "$PLUGIN_SRC/pyproject.toml" ]; then
 fi
 
 COMMAND_FILE="$STABLE_DIR/command.txt"
-rm -f "$COMMAND_FILE"
 emit() {
   printf '%s\n' "$1" >"$COMMAND_FILE"
   printf 'STATUSLINE_CMD=%s\n' "$1"
 }
 
+# The status line may be running the old venv, so keep it until the new one works. It is moved
+# aside, not built elsewhere, because a venv only works in the folder it was made for.
+OLD_VENV="$VENV_DIR.old"
+restore() {
+  if [ -d "$OLD_VENV" ]; then
+    rm -rf "$VENV_DIR"
+    mv "$OLD_VENV" "$VENV_DIR"
+  fi
+}
+trap restore EXIT # also when interrupted
+restore           # left over when an earlier run was killed
+
+# Build the venv with the function $1, or put the old one back.
+build() {
+  if [ -d "$VENV_DIR" ]; then mv "$VENV_DIR" "$OLD_VENV"; fi
+  if "$1" && "$VENV_DIR/bin/status-line" --styles >/dev/null; then
+    rm -rf "$OLD_VENV"
+    return 0
+  fi
+  rm -rf "$VENV_DIR"
+  restore
+  return 1
+}
+
+# The package is installed as a copy (non-editable).
+with_uv() {
+  uv venv "$VENV_DIR" >&2 &&
+    VIRTUAL_ENV="$VENV_DIR" uv pip install --python "$VENV_DIR/bin/python" "$PLUGIN_SRC" >&2
+}
+with_pip() {
+  "$PY" -m venv "$VENV_DIR" >&2 || return 1
+  "$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip >&2 || log "warn: pip upgrade skipped"
+  "$VENV_DIR/bin/python" -m pip install --quiet "$PLUGIN_SRC" >&2
+}
+
 # --- 1. uv -----------------------------------------------------------------
 if command -v uv >/dev/null 2>&1; then
   log "==> uv detected; installing into $VENV_DIR"
-  rm -rf "$VENV_DIR"
-  uv venv "$VENV_DIR" >&2
-  # Install a copy of the package into the venv (non-editable).
-  VIRTUAL_ENV="$VENV_DIR" uv pip install --python "$VENV_DIR/bin/python" "$PLUGIN_SRC" >&2
-  log "==> done (uv)"
-  emit "\"$VENV_DIR/bin/status-line\""
-  exit 0
+  if build with_uv; then
+    log "==> done (uv)"
+    emit "\"$VENV_DIR/bin/status-line\""
+    exit 0
+  fi
+  log "warn: uv could not install it; trying Python"
 fi
 
 # --- 2. python -m venv + pip ----------------------------------------------
@@ -63,17 +96,14 @@ for cand in python3 python; do
 done
 
 if [ -z "$PY" ]; then
-  log "error: no uv, python3, or python found on PATH. Install Python 3.8+ or uv."
+  log "error: not installed: uv is missing or failed, and there is no python3 or python on PATH."
+  log "An earlier installation, if any, was kept."
   exit 1
 fi
 
 if "$PY" -c 'import venv' >/dev/null 2>&1; then
   log "==> python venv detected ($PY); installing into $VENV_DIR"
-  rm -rf "$VENV_DIR"
-  "$PY" -m venv "$VENV_DIR" >&2
-  VENV_PY="$VENV_DIR/bin/python"
-  "$VENV_PY" -m pip install --quiet --upgrade pip >&2 || log "warn: pip upgrade skipped"
-  if "$VENV_PY" -m pip install --quiet "$PLUGIN_SRC" >&2; then
+  if build with_pip; then
     log "==> done (venv + pip)"
     emit "\"$VENV_DIR/bin/status-line\""
     exit 0
@@ -83,5 +113,5 @@ fi
 
 # --- 3. system python (no install) ----------------------------------------
 log "==> using system python (no venv); running src/statusline.py directly"
-emit "bash -c 's=\$(ls -d \"\${CLAUDE_CONFIG_DIR:-\$HOME/.claude}\"/plugins/cache/*/status-line/*/src/statusline.py 2>/dev/null | sort | tail -1); [ -z \"\$s\" ] && s=\"$PLUGIN_SRC/src/statusline.py\"; exec \"$PY\" \"\$s\"'"
+emit "bash -c 's=\$(ls -d \"\${CLAUDE_CONFIG_DIR:-\$HOME/.claude}\"/plugins/cache/*/status-line/*/src/statusline.py 2>/dev/null | sort -V | tail -1); [ -z \"\$s\" ] && s=\"$PLUGIN_SRC/src/statusline.py\"; exec \"$PY\" \"\$s\"'"
 exit 0

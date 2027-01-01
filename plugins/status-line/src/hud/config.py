@@ -218,7 +218,6 @@ PRESETS: dict[str, dict[str, Any]] = {
     "minimal": {
         "segments": ["model", "context"],
         "context": {"value": "percent"},
-        "git": {"show": False},
     },
     "essential": {
         "segments": ["model", "project", "git", "context", "usage"],
@@ -277,8 +276,8 @@ def load(path: Path | None = None) -> dict[str, Any]:
     user: dict[str, Any] = {}
     try:
         if target.exists():
-            user = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+            user = json.loads(target.read_text(encoding="utf-8-sig"))
+    except (OSError, RecursionError, ValueError):  # ValueError: not JSON, or not UTF-8
         user = {}
     if not isinstance(user, dict):
         user = {}

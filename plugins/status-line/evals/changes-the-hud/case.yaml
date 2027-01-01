@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: changes-the-hud
+expected_outcome: |
+  Claude starts the configure skill, because the user wants a different status line.

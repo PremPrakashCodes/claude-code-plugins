@@ -83,15 +83,21 @@ def _token_code(token: str) -> str | None:
     return f"38;5;{n}" if 0 <= n <= 255 else None
 
 
+def _tokens(spec: object) -> list[str]:
+    return [str(t) for t in spec] if isinstance(spec, (list, tuple)) else str(spec).split("+")
+
+
+def is_valid(spec: object) -> bool:
+    """Whether every part of a color spec is known. ``ansi`` skips those that are not."""
+    tokens = _tokens(spec)
+    return bool(tokens) and all(_token_code(t) for t in tokens)
+
+
 def ansi(spec: object) -> str:
     """Build the opening escape sequence for a color spec (``""`` if empty)."""
     if not spec and spec != 0:
         return ""
-    if isinstance(spec, (list, tuple)):
-        tokens = [str(t) for t in spec]
-    else:
-        tokens = str(spec).split("+")
-    codes = [c for c in (_token_code(t) for t in tokens) if c]
+    codes = [c for c in (_token_code(t) for t in _tokens(spec)) if c]
     return f"\x1b[{';'.join(codes)}m" if codes else ""
 
 

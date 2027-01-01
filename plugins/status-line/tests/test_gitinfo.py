@@ -46,6 +46,15 @@ class TestGitInfoRealRepo(unittest.TestCase):
         self.assertEqual(status.branch, "main")
         self.assertFalse(status.dirty)
 
+    def test_detached_head_shows_the_commit(self):
+        self._git("checkout", "--detach")
+        self.assertRegex(gitinfo.collect(self.dir).branch, r"^[0-9a-f]{4,}$")
+
+    def test_repo_without_commits(self):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-b", "trunk", d], capture_output=True, check=True)
+            self.assertEqual(gitinfo.collect(d).branch, "trunk")
+
     def test_dirty_repo(self):
         (Path(self.dir) / "a.txt").write_text("changed")
         status = gitinfo.collect(self.dir)

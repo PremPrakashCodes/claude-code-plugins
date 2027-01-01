@@ -47,6 +47,18 @@ class TestConfig(unittest.TestCase):
             cfg = config_mod.load(p)
         self.assertEqual(cfg["theme"], "default")
 
+    def test_load_with_a_byte_order_mark(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "config.json"
+            p.write_text('{"theme": "nord"}', encoding="utf-8-sig")
+            self.assertEqual(config_mod.load(p)["theme"], "nord")
+
+    def test_load_not_utf8_falls_back(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "config.json"
+            p.write_bytes(b'{"cost": {"label": "\xa3"}}')
+            self.assertEqual(config_mod.load(p), config_mod.DEFAULTS)
+
     def test_resolve_theme_overrides(self):
         cfg = config_mod.load(Path("/nope.json"))
         cfg["theme"] = "default"
