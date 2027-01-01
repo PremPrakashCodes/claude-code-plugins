@@ -2,7 +2,6 @@
 name: team
 description: Team up with OpenAI Codex so that each covers what the other can't do. Use when part of a task needs a capability that Claude lacks and Codex has, such as generating or editing raster images (photos, illustrations, textures, mockups) or a tool only Codex has here; when a bug or implementation is still unsolved after two real attempts; when risky work needs a second pair of eyes; or when the user asks for Codex, a second opinion, or for both to work together. Not for work that Claude does well alone, or for SVG, diagrams, and charts.
 argument-hint: "<task for both>"
-allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/src/codex.py" ask:*), Bash(python "${CLAUDE_PLUGIN_ROOT}/src/codex.py" ask:*)
 metadata: {author: Prem Prakash Sharma, tags: [codex, collaboration, review, images]}
 ---
 
@@ -63,8 +62,9 @@ Pick the mode:
 - `work`: Codex can also edit files in the current folder. It needs a git repository; without one,
   use `ask` and make the edits yourself.
 
-This skill allows only `ask` in advance. `work` follows the user's normal permission settings on
-purpose, because it changes files, so expect a permission prompt. If they decline, use `ask`.
+Both follow the user's normal permission settings on purpose, because they send the task and files to
+OpenAI, and `work` also changes files. Expect a permission prompt. If the user declines `work`, offer
+`ask`. If they decline `ask`, go on without Codex.
 
 Start the command exactly as written, without `cd` or pipes:
 

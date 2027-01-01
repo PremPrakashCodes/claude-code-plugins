@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     for image in args.image:
         if not os.path.isfile(image):
             parser.error(f"no image at {image!r}")
-    # `ask` runs without a permission prompt, so it must not write anywhere else.
+    # Users may allow `ask` for good because it only reads, so it must not write anywhere else.
     if save_to and not _inside(save_to, here):
         parser.error("--save-images needs a folder inside the current one")
     prompt = "" if sys.stdin.isatty() else sys.stdin.buffer.read().decode("utf-8", "replace")
