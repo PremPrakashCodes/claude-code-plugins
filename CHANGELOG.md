@@ -7,6 +7,8 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## 2027-01-02
+
 ### Changed
 
 - `duet` 0.1.1: the argument hint of `/duet:team` is shorter, so that skill checkers no longer
