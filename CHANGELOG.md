@@ -9,6 +9,12 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## 2027-01-02
 
+### Added
+
+- `tidy` 0.1.0: `/tidy:storage` finds developer and app caches, unused Docker data, the Trash, and build
+  files of old projects, such as `node_modules`, and deletes what you pick. It can keep folders
+  for good, and shows a history of what it deleted.
+
 ### Changed
 
 - `duet` 0.1.2, `kickoff` 0.1.1, `notify` 0.2.3, `recall` 0.1.2, `standup` 0.2.2, and `status-line` 0.4.2:

@@ -11,6 +11,7 @@ plugin marketplace. Every plugin lives in its own directory under `plugins/`.
 | [recall](plugins/recall)           | Finds answers from your past Claude Code sessions, with the command to resume them.                                      |
 | [duet](plugins/duet)               | Claude and OpenAI Codex work as a team, and each does what the other can't.                                              |
 | [kickoff](plugins/kickoff)         | Sets up new projects step by step, from requirements and stack to a checked, running start.                              |
+| [tidy](plugins/tidy)               | Safely frees disk space from caches, Docker, and old build files.                                                        |
 
 ## Install
 
@@ -29,10 +30,11 @@ Then install the plugins you want, and reload:
 /plugin install recall
 /plugin install duet
 /plugin install kickoff
+/plugin install tidy
 /reload-plugins
 ```
 
-Finish with the setup commands. `standup`, `recall`, `duet`, and `kickoff` need none:
+Finish with the setup commands. `standup`, `recall`, `duet`, `kickoff`, and `tidy` need none:
 
 ```text
 /status-line:setup
@@ -127,6 +129,19 @@ stack, and shows a plan. Once you agree, it builds the project, runs it, and che
 
 [Read more](plugins/kickoff/README.md).
 
+## tidy
+
+Disk space back from caches, Docker, and build files that can be made again, such as `node_modules`
+in projects you haven't touched for months. You see the list first, and pick what goes:
+
+```text
+/tidy:storage
+/tidy:storage docker
+/tidy:storage ~/code unused for 90 days
+```
+
+[Read more](plugins/tidy/README.md).
+
 ## Update
 
 In your terminal:
@@ -139,6 +154,7 @@ claude plugin update standup@PremPrakashCodes
 claude plugin update recall@PremPrakashCodes
 claude plugin update duet@PremPrakashCodes
 claude plugin update kickoff@PremPrakashCodes
+claude plugin update tidy@PremPrakashCodes
 ```
 
 Then run `/reload-plugins` in any open session. After updating `status-line`, also run
@@ -178,11 +194,16 @@ Then run `/reload-plugins` in any open session. After updating `status-line`, al
 |   |   |-- skills/              # /standup:standup
 |   |   |-- src/digest/          # Runtime package
 |   |   `-- tests/               # Unit tests
-|   `-- status-line/
+|   |-- status-line/
+|   |   |-- .claude-plugin/      # Plugin manifest
+|   |   |-- skills/              # /status-line:setup and /status-line:configure
+|   |   |-- scripts/             # Cross-platform setup helpers
+|   |   |-- src/hud/             # Runtime package
+|   |   `-- tests/               # Unit tests
+|   `-- tidy/
 |       |-- .claude-plugin/      # Plugin manifest
-|       |-- skills/              # /status-line:setup and /status-line:configure
-|       |-- scripts/             # Cross-platform setup helpers
-|       |-- src/hud/             # Runtime package
+|       |-- skills/              # /tidy:storage
+|       |-- src/storage/         # Runtime package
 |       `-- tests/               # Unit tests
 |-- tests/                       # Checks that all plugins follow the standards
 |-- CHANGELOG.md

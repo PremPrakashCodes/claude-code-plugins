@@ -29,6 +29,10 @@
     {
       "name": "kickoff",
       "source": "./plugins/kickoff"
+    },
+    {
+      "name": "tidy",
+      "source": "./plugins/tidy"
     }
   ]
 }
