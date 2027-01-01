@@ -7,11 +7,6 @@ and plugin versions should follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-
-- `kickoff` 0.1.0: `/kickoff:new` sets up a new project in fixed steps, from requirements, stack, and
-  a plan you agree to, to structure, dependencies, configuration, and a final check.
-
 ## 2027-01-01
 
 Everything released since 0.1.0, up to this date.
@@ -22,6 +17,8 @@ Everything released since 0.1.0, up to this date.
 
 ### Added
 
+- `kickoff` 0.1.0: `/kickoff:new` sets up a new project in fixed steps, from requirements, stack, and
+  a plan you agree to, to structure, dependencies, configuration, and a final check.
 - `duet` 0.1.0: Claude and OpenAI Codex work as a team. Each does what the other can't,
   such as images, and they help and review each other.
 - `recall` 0.1.0: `/recall:find` answers from your past Claude Code sessions and gives the
